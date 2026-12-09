@@ -1,0 +1,44 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { useAuth } from './lib/auth.jsx'
+import { configuracionFaltante } from './lib/supabase.js'
+import Layout from './components/Layout.jsx'
+import Login from './pages/Login.jsx'
+import Insumos from './pages/Insumos.jsx'
+import Ajustes from './pages/Ajustes.jsx'
+import Proximamente from './pages/Proximamente.jsx'
+
+export default function App() {
+  const { session, cargando } = useAuth()
+
+  if (configuracionFaltante) {
+    return (
+      <div className="mx-auto max-w-md p-6">
+        <h1 className="text-xl font-semibold">Falta configurar Supabase</h1>
+        <p className="mt-2 text-cafe-700">
+          Definí <code>VITE_SUPABASE_URL</code> y <code>VITE_SUPABASE_ANON_KEY</code> (ver{' '}
+          <code>.env.example</code>).
+        </p>
+      </div>
+    )
+  }
+
+  if (cargando) {
+    return <div className="grid min-h-screen place-items-center text-cafe-500">Cargando…</div>
+  }
+
+  if (!session) return <Login />
+
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Navigate to="/insumos" replace />} />
+        <Route path="calcular" element={<Proximamente titulo="Calcular" fase="las fases 2 a 4" />} />
+        <Route path="plantillas" element={<Proximamente titulo="Plantillas" fase="la fase 6" />} />
+        <Route path="historial" element={<Proximamente titulo="Historial" fase="la fase 5" />} />
+        <Route path="insumos" element={<Insumos />} />
+        <Route path="ajustes" element={<Ajustes />} />
+        <Route path="*" element={<Navigate to="/insumos" replace />} />
+      </Route>
+    </Routes>
+  )
+}
