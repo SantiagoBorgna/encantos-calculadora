@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { costoUnitario, parsearNumero, unidadDeUso } from '../lib/insumos.js'
-import { costoMateriales, resumenCera, subtotalLinea } from '../lib/calculos.js'
+import { calcularPrecio, costoMateriales, resumenCera, subtotalLinea } from '../lib/calculos.js'
 import { formatearNumero, formatearPesos } from '../lib/formato.js'
 import { listarInsumos } from '../lib/insumosApi.js'
 import { useCalculoEnCurso } from '../lib/useCalculoEnCurso.js'
+import { useConfiguracion } from '../lib/configuracionApi.js'
 import SelectorInsumo from '../components/SelectorInsumo.jsx'
 import Confirmar from '../components/Confirmar.jsx'
+import BloquePrecio from '../components/BloquePrecio.jsx'
 import { IconoCerrar, IconoMas } from '../components/Iconos.jsx'
 
 const POR_UNIDAD = new Set(['avio', 'contenedor', 'packaging', 'papeleria'])
@@ -20,6 +22,15 @@ export default function Calcular() {
   const [confirmarLimpiar, setConfirmarLimpiar] = useState(false)
   const [resaltada, setResaltada] = useState(null)
   const inputs = useRef(new Map())
+  const { config } = useConfiguracion()
+  const porcentajeDefault = config ? formatearNumero(config.porcentaje_mano_obra_default) : null
+
+  // Un cálculo nuevo toma el % por defecto de Ajustes; después conserva el suyo.
+  useEffect(() => {
+    if (porcentajeDefault !== null && (calculo.porcentaje === undefined || calculo.porcentaje === null)) {
+      setCalculo((c) => ({ ...c, porcentaje: porcentajeDefault, modo: c.modo ?? 'porcentaje' }))
+    }
+  }, [porcentajeDefault, calculo.porcentaje, setCalculo])
 
   const cargar = useCallback(async () => {
     try {
@@ -55,6 +66,13 @@ export default function Calcular() {
   const paraCalcular = lineas.map((l) => ({ categoria: l.categoria, cantidad: l.cantidadNumero, costoUnitario: l.costoUnitario }))
   const total = costoMateriales(paraCalcular)
   const cera = resumenCera(paraCalcular)
+  const modo = calculo.modo ?? 'porcentaje'
+  const precio = calcularPrecio({
+    costoMateriales: total,
+    modo,
+    porcentaje: parsearNumero(calculo.porcentaje),
+    precioManual: parsearNumero(calculo.precioManual),
+  })
   const idsEnUso = useMemo(() => new Set(calculo.lineas.map((l) => l.insumo_id)), [calculo.lineas])
 
   function enfocar(insumoId) {
@@ -148,6 +166,17 @@ export default function Calcular() {
         </div>
       </div>
 
+      <BloquePrecio
+        costo={total}
+        modo={modo}
+        porcentajeTexto={calculo.porcentaje}
+        precioTexto={calculo.precioManual}
+        resultado={precio}
+        onCambiarPorcentaje={(v) => setCalculo((c) => ({ ...c, modo: 'porcentaje', porcentaje: v }))}
+        onCambiarPrecio={(v) => setCalculo((c) => ({ ...c, modo: 'precio', precioManual: v }))}
+        onVolverAPorcentaje={() => setCalculo((c) => ({ ...c, modo: 'porcentaje' }))}
+      />
+
       <p className="mt-4 text-sm text-cafe-500">
         Los precios salen de <Link to="/insumos" className="underline">Insumos</Link> y se actualizan solos si los cambiás.
       </p>
@@ -163,7 +192,7 @@ export default function Calcular() {
           textoConfirmar="Limpiar"
           peligro
           onConfirmar={() => {
-            setCalculo({ lineas: [] })
+            setCalculo({ lineas: [], modo: 'porcentaje', porcentaje: porcentajeDefault, precioManual: '' })
             setConfirmarLimpiar(false)
           }}
           onCancelar={() => setConfirmarLimpiar(false)}

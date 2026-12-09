@@ -34,3 +34,11 @@ export function formatearFechaCorta(iso) {
   if (d.getFullYear() !== hoy.getFullYear()) opciones.year = '2-digit'
   return d.toLocaleDateString('es-AR', opciones)
 }
+
+// Número con 2 decimales como máximo y separador de miles, sin "$" (para mostrar dentro de un campo).
+const decimal2 = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 })
+const decimal2Fijo = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+export function formatearDecimal(valor, { fijo = false } = {}) {
+  if (valor === null || valor === undefined || !Number.isFinite(Number(valor))) return ''
+  return (fijo ? decimal2Fijo : decimal2).format(Number(valor))
+}
