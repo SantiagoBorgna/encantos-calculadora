@@ -5,6 +5,7 @@ import Layout from './components/Layout.jsx'
 import Login from './pages/Login.jsx'
 import Insumos from './pages/Insumos.jsx'
 import Ajustes from './pages/Ajustes.jsx'
+import Calcular from './pages/Calcular.jsx'
 import Proximamente from './pages/Proximamente.jsx'
 
 export default function App() {
@@ -31,13 +32,13 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Navigate to="/insumos" replace />} />
-        <Route path="calcular" element={<Proximamente titulo="Calcular" fase="las fases 2 a 4" />} />
+        <Route index element={<Navigate to="/calcular" replace />} />
+        <Route path="calcular" element={<Calcular />} />
         <Route path="plantillas" element={<Proximamente titulo="Plantillas" fase="la fase 6" />} />
         <Route path="historial" element={<Proximamente titulo="Historial" fase="la fase 5" />} />
         <Route path="insumos" element={<Insumos />} />
         <Route path="ajustes" element={<Ajustes />} />
-        <Route path="*" element={<Navigate to="/insumos" replace />} />
+        <Route path="*" element={<Navigate to="/calcular" replace />} />
       </Route>
     </Routes>
   )
