@@ -42,11 +42,11 @@ export default function PrecioRapido({ precio, onGuardar }) {
       <button
         type="button"
         onClick={abrir}
-        className="group inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 font-semibold text-cafe-900 hover:bg-crema-200"
+        className="group inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 font-semibold text-cafe-900 hover:bg-beige-200"
         title="Cambiar precio"
       >
         {formatearPesos(precio)}
-        <IconoLapiz className="h-4 w-4 text-cafe-500 group-hover:text-terracota-500" />
+        <IconoLapiz className="h-4 w-4 text-cafe-500 group-hover:text-rosa-500" />
       </button>
     )
   }
@@ -72,10 +72,10 @@ export default function PrecioRapido({ precio, onGuardar }) {
           disabled={guardando}
         />
       </span>
-      <button type="button" onClick={guardar} disabled={guardando} className="rounded-md p-1.5 text-white bg-terracota-500 hover:bg-terracota-600" aria-label="Guardar precio">
+      <button type="button" onClick={guardar} disabled={guardando} className="rounded-md p-1.5 bg-rosa-300 text-cafe-900 hover:bg-rosa-400" aria-label="Guardar precio">
         <IconoCheck className="h-4 w-4" />
       </button>
-      <button type="button" onClick={() => setEditando(false)} disabled={guardando} className="rounded-md p-1.5 text-cafe-500 hover:bg-crema-200" aria-label="Cancelar">
+      <button type="button" onClick={() => setEditando(false)} disabled={guardando} className="rounded-md p-1.5 text-cafe-500 hover:bg-beige-200" aria-label="Cancelar">
         <IconoCerrar className="h-4 w-4" />
       </button>
     </span>

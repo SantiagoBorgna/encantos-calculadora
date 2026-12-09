@@ -93,7 +93,7 @@ export default function EditorPlantilla() {
   if (noExiste) {
     return (
       <section>
-        <Link to="/plantillas" className="text-sm text-cafe-500 underline">← Plantillas</Link>
+        <Link to="/plantillas" className="text-sm text-cafe-500 hover:text-rosa-600">← Plantillas</Link>
         <p className="mt-6 text-cafe-700">Esta plantilla no existe o fue borrada.</p>
       </section>
     )
@@ -101,16 +101,16 @@ export default function EditorPlantilla() {
 
   return (
     <section>
-      <Link to="/plantillas" className="text-sm text-cafe-500 underline">← Plantillas</Link>
+      <Link to="/plantillas" className="text-sm text-cafe-500 hover:text-rosa-600">← Plantillas</Link>
       <h1 className="mt-3 text-2xl font-semibold">{nueva ? 'Nueva plantilla' : 'Editar plantilla'}</h1>
 
-      <div className="mt-4 rounded-xl border border-crema-200 bg-white p-4">
+      <div className="mt-4 rounded-xl border border-beige-200 bg-white p-4">
         <label htmlFor="pl-nombre" className="etiqueta">Nombre</label>
         <input id="pl-nombre" className="campo" placeholder="Ej. Vela frasco 200 g" value={nombre} onChange={(e) => setNombre(e.target.value)} disabled={cargando} />
 
         <span className="etiqueta mt-4">% de mano de obra</span>
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" className="accent-terracota-500" checked={usarDefault} onChange={(e) => setUsarDefault(e.target.checked)} />
+          <input type="checkbox" className="accent-rosa-500" checked={usarDefault} onChange={(e) => setUsarDefault(e.target.checked)} />
           Usar el % por defecto de Ajustes ({formatearDecimal(porcentajeDefault)} %)
         </label>
         {!usarDefault && (
@@ -129,17 +129,17 @@ export default function EditorPlantilla() {
         lineas={lineas}
         cargando={cargando}
         onCambiarLineas={(f) => setLineasRaw((ls) => f(ls))}
-        textoVacio="Agregá los insumos de la receta con sus cantidades por vela."
+        textoVacio="Agregá los insumos de la receta con sus cantidades."
       />
 
-      <dl className="mt-4 space-y-1 rounded-xl border border-crema-200 bg-white px-4 py-4">
+      <dl className="mt-4 space-y-1 rounded-xl border border-beige-200 bg-white px-4 py-4">
         <div className="flex items-baseline justify-between gap-3">
           <dt className="text-cafe-700">Mano de obra (ganancia) a precios de hoy</dt>
           <dd className="font-semibold">{formatearPesos(precio.gananciaUnitaria)}</dd>
         </div>
         <div className="flex items-baseline justify-between gap-3">
-          <dt className="font-medium text-cafe-700">Precio por vela a precios de hoy</dt>
-          <dd className="text-xl font-semibold text-terracota-700">{formatearPesos(precio.precioUnitario)}</dd>
+          <dt className="font-medium text-cafe-700">Precio a precios de hoy</dt>
+          <dd className="text-xl font-semibold text-rosa-700">{formatearPesos(precio.precioUnitario)}</dd>
         </div>
       </dl>
 

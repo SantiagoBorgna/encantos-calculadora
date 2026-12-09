@@ -13,11 +13,11 @@ export default function Layout() {
   return (
     <div className="min-h-screen md:flex">
       {/* Lateral en PC */}
-      <aside className="hidden w-56 shrink-0 border-r border-crema-200 bg-crema-50 md:block">
+      <aside className="hidden w-56 shrink-0 border-r border-beige-200 bg-beige-50 md:block">
         <div className="sticky top-0 p-4">
           <div className="mb-6 px-2">
-            <p className="text-lg font-semibold text-terracota-600">Encantos</p>
-            <p className="text-sm text-cafe-500">Calculadora</p>
+            <p className="text-lg font-semibold text-rosa-600">Encantos</p>
+            <p className="text-sm text-cafe-500">Velas de soja</p>
           </div>
           <nav className="flex flex-col gap-1">
             {SECCIONES.map(({ a, nombre, Icono }) => (
@@ -26,7 +26,7 @@ export default function Layout() {
                 to={a}
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-lg px-3 py-2 ${
-                    isActive ? 'bg-terracota-500 text-white' : 'text-cafe-700 hover:bg-crema-200'
+                    isActive ? 'bg-rosa-300 text-cafe-900' : 'text-cafe-700 hover:bg-beige-200'
                   }`
                 }
               >
@@ -45,7 +45,7 @@ export default function Layout() {
       </main>
 
       {/* Barra inferior en celular */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-crema-200 bg-crema-50/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-beige-200 bg-beige-50/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
         <ul className="grid grid-cols-5">
           {SECCIONES.map(({ a, nombre, Icono }) => (
             <li key={a}>
@@ -53,7 +53,7 @@ export default function Layout() {
                 to={a}
                 className={({ isActive }) =>
                   `flex flex-col items-center gap-0.5 py-2 text-[11px] ${
-                    isActive ? 'text-terracota-600' : 'text-cafe-500'
+                    isActive ? 'text-rosa-600' : 'text-cafe-500'
                   }`
                 }
               >

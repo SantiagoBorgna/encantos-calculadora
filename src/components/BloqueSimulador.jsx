@@ -10,8 +10,8 @@ export default function BloqueSimulador({ base, cantidadesRapidas, cantidad, can
   const libreInvalida = cantidadLibreTexto !== '' && cantidadLibreTexto !== undefined && !cantidadLibre
 
   return (
-    <div className="mt-4 rounded-xl border border-crema-200 bg-white">
-      <div className="border-b border-crema-200 px-4 py-3">
+    <div className="mt-4 rounded-xl border border-beige-200 bg-white">
+      <div className="border-b border-beige-200 px-4 py-3">
         <h2 className="font-semibold">Simulador mayorista</h2>
       </div>
 
@@ -25,7 +25,7 @@ export default function BloqueSimulador({ base, cantidadesRapidas, cantidad, can
               onClick={() => onElegir(n)}
               aria-pressed={activa}
               className={`min-w-12 rounded-full border px-3 py-1.5 text-sm font-medium ${
-                activa ? 'border-terracota-500 bg-terracota-500 text-white' : 'border-crema-300 bg-white text-cafe-700 hover:bg-crema-200'
+                activa ? 'border-rosa-300 bg-rosa-300 font-medium text-cafe-900' : 'border-beige-300 bg-white text-cafe-700 hover:bg-beige-200'
               }`}
             >
               {formatearNumero(n)}
@@ -38,7 +38,7 @@ export default function BloqueSimulador({ base, cantidadesRapidas, cantidad, can
             inputMode="numeric"
             aria-label="Otra cantidad"
             placeholder="Otra"
-            className={`campo w-24 py-1.5 text-right ${cantidadLibre ? 'border-terracota-400' : ''} ${libreInvalida ? 'border-red-400' : ''}`}
+            className={`campo w-24 py-1.5 text-right ${cantidadLibre ? 'border-rosa-400' : ''} ${libreInvalida ? 'border-red-400' : ''}`}
             value={cantidadLibreTexto ?? ''}
             onChange={(e) => onCambiarLibre(e.target.value)}
           />
@@ -48,7 +48,7 @@ export default function BloqueSimulador({ base, cantidadesRapidas, cantidad, can
       {libreInvalida && <p className="-mt-2 px-4 pb-3 text-sm text-red-700">Escribí un número entero mayor a 0.</p>}
 
       {/* Celular: la cantidad elegida */}
-      <dl className="space-y-1.5 rounded-b-xl bg-crema-100 px-4 py-4 text-sm md:hidden">
+      <dl className="space-y-1.5 rounded-b-xl bg-beige-100 px-4 py-4 text-sm md:hidden">
         <p className="mb-2 font-medium text-cafe-700">
           Para {formatearNumero(elegido.cantidad)} {elegido.cantidad === 1 ? 'vela' : 'velas'}
         </p>
@@ -63,7 +63,7 @@ export default function BloqueSimulador({ base, cantidadesRapidas, cantidad, can
       {/* PC: todas las cantidades */}
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-right text-sm">
-          <thead className="bg-crema-100 text-xs text-cafe-500">
+          <thead className="bg-beige-100 text-xs text-cafe-500">
             <tr>
               <th className="px-3 py-2 text-left font-medium">Cantidad</th>
               <th className="px-3 py-2 font-medium">Costo lote</th>
@@ -74,7 +74,7 @@ export default function BloqueSimulador({ base, cantidadesRapidas, cantidad, can
               <th className="px-3 py-2 font-medium">Ganancia total</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-crema-200">
+          <tbody className="divide-y divide-beige-200">
             {filas.map((n) => {
               const l = calcularLote(base, n)
               const activa = n === cantidad
@@ -82,7 +82,7 @@ export default function BloqueSimulador({ base, cantidadesRapidas, cantidad, can
                 <tr
                   key={n}
                   onClick={() => (cantidadesRapidas.includes(n) ? onElegir(n) : null)}
-                  className={`${activa ? 'bg-crema-200/70 font-semibold' : 'hover:bg-crema-50'} ${cantidadesRapidas.includes(n) ? 'cursor-pointer' : ''}`}
+                  className={`${activa ? 'bg-beige-200/70 font-semibold' : 'hover:bg-beige-50'} ${cantidadesRapidas.includes(n) ? 'cursor-pointer' : ''}`}
                 >
                   <td className="px-3 py-2 text-left">{formatearNumero(n)}</td>
                   <td className="px-3 py-2">{formatearPesos(l.costoLote)}</td>
@@ -90,7 +90,7 @@ export default function BloqueSimulador({ base, cantidadesRapidas, cantidad, can
                   <td className="px-3 py-2">{formatearPesos(l.precioUnitario)}</td>
                   <td className="px-3 py-2">{formatearPesos(l.precioTotal)}</td>
                   <td className={`px-3 py-2 ${l.gananciaUnitaria < 0 ? 'text-red-700' : ''}`}>{formatearPesos(l.gananciaUnitaria)}</td>
-                  <td className={`px-3 py-2 ${l.gananciaTotal < 0 ? 'text-red-700' : 'text-terracota-700'}`}>{formatearPesos(l.gananciaTotal)}</td>
+                  <td className={`px-3 py-2 ${l.gananciaTotal < 0 ? 'text-red-700' : 'text-rosa-700'}`}>{formatearPesos(l.gananciaTotal)}</td>
                 </tr>
               )
             })}

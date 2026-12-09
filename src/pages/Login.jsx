@@ -24,9 +24,9 @@ export default function Login() {
 
   return (
     <div className="grid min-h-screen place-items-center px-4">
-      <form onSubmit={ingresar} className="w-full max-w-sm rounded-2xl border border-crema-200 bg-white p-6 shadow-sm">
+      <form onSubmit={ingresar} className="w-full max-w-sm rounded-2xl border border-beige-200 bg-white p-6 shadow-sm">
         <div className="mb-6 text-center">
-          <p className="text-2xl font-semibold text-terracota-600">Encantos</p>
+          <p className="text-2xl font-semibold text-rosa-600">Encantos</p>
           <p className="text-cafe-500">Calculadora de costos</p>
         </div>
 

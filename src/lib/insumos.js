@@ -4,7 +4,7 @@
 export const CATEGORIAS = [
   { id: 'cera', nombre: 'Ceras' },
   { id: 'esencia', nombre: 'Esencias' },
-  { id: 'avio', nombre: 'Avíos' },
+  { id: 'avio', nombre: 'Otros' },
   { id: 'contenedor', nombre: 'Contenedores' },
   { id: 'packaging', nombre: 'Packaging' },
   { id: 'papeleria', nombre: 'Papelería' },

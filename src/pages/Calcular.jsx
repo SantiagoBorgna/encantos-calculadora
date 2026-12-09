@@ -149,23 +149,23 @@ export default function Calcular() {
       {error && (
         <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
           {error}{' '}
-          <button type="button" className="underline" onClick={cargar}>Reintentar</button>
+          <button type="button" className="font-medium text-rosa-600 hover:text-rosa-700" onClick={cargar}>Reintentar</button>
         </div>
       )}
 
       {calculo.plantillaId && calculo.plantillaNombre && !calculo.origen && (
         <p className="mt-3 text-sm text-cafe-500">
-          Plantilla: <Link to={`/plantillas/${calculo.plantillaId}`} className="underline">{calculo.plantillaNombre}</Link>, con los precios de hoy.
+          Plantilla: <Link to={`/plantillas/${calculo.plantillaId}`} className="font-medium text-rosa-600 hover:text-rosa-700">{calculo.plantillaNombre}</Link>, con los precios de hoy.
         </p>
       )}
       {archivadosEnUso.length > 0 && (
-        <p className="mt-2 rounded-lg bg-terracota-500/10 px-3 py-2 text-sm text-terracota-700">
+        <p className="mt-2 rounded-lg bg-rosa-100 px-3 py-2 text-sm text-rosa-700">
           Ojo: {archivadosEnUso.length === 1 ? 'este insumo está archivado' : 'estos insumos están archivados'}: {archivadosEnUso.join(', ')}.
         </p>
       )}
       {calculo.origen && (
         <p className="mt-3 text-sm text-cafe-500">
-          Copia de <Link to={`/historial/${calculo.origen.id}`} className="underline">{calculo.origen.nombre}</Link>, con los precios de hoy.
+          Copia de <Link to={`/historial/${calculo.origen.id}`} className="font-medium text-rosa-600 hover:text-rosa-700">{calculo.origen.nombre}</Link>, con los precios de hoy.
         </p>
       )}
 
@@ -213,14 +213,14 @@ export default function Calcular() {
         <div role="status" className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
           <span>{{ venta: 'Venta registrada.', plantilla: 'Plantilla guardada.' }[aviso.tipo] ?? 'Guardado en historial.'}</span>
           <span className="flex items-center gap-3">
-            <Link to={aviso.tipo === 'plantilla' ? `/plantillas/${aviso.id}` : `/historial/${aviso.id}`} className="font-medium underline">Ver</Link>
+            <Link to={aviso.tipo === 'plantilla' ? `/plantillas/${aviso.id}` : `/historial/${aviso.id}`} className="font-medium hover:opacity-80">Ver</Link>
             <button type="button" onClick={() => setAviso(null)} aria-label="Cerrar aviso"><IconoCerrar className="h-4 w-4" /></button>
           </span>
         </div>
       )}
 
       <p className="mt-4 text-sm text-cafe-500">
-        Los precios salen de <Link to="/insumos" className="underline">Insumos</Link> y se actualizan solos si los cambiás.
+        Los precios salen de <Link to="/insumos" className="font-medium text-rosa-600 hover:text-rosa-700">Insumos</Link> y se actualizan solos si los cambiás.
       </p>
 
       {selectorPlantilla && (

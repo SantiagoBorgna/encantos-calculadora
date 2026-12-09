@@ -29,10 +29,10 @@ export default function SelectorInsumo({ insumos, idsEnUso, onElegir, onCerrar }
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-cafe-900/40 md:items-center" onMouseDown={(e) => e.target === e.currentTarget && onCerrar()}>
       <div className="flex h-[85vh] w-full flex-col rounded-t-2xl bg-white shadow-xl md:h-[70vh] md:max-w-lg md:rounded-2xl">
-        <div className="border-b border-crema-200 p-4">
+        <div className="border-b border-beige-200 p-4">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-lg font-semibold">Agregar insumo</h2>
-            <button type="button" onClick={onCerrar} className="rounded-lg p-1 text-cafe-500 hover:bg-crema-200" aria-label="Cerrar">
+            <button type="button" onClick={onCerrar} className="rounded-lg p-1 text-cafe-500 hover:bg-beige-200" aria-label="Cerrar">
               <IconoCerrar />
             </button>
           </div>
@@ -47,7 +47,7 @@ export default function SelectorInsumo({ insumos, idsEnUso, onElegir, onCerrar }
                 type="button"
                 onClick={() => setCategoria(c.id)}
                 className={`shrink-0 rounded-full border px-3 py-1 text-sm ${
-                  categoria === c.id ? 'border-terracota-500 bg-terracota-500 text-white' : 'border-crema-300 bg-white text-cafe-700 hover:bg-crema-200'
+                  categoria === c.id ? 'border-rosa-300 bg-rosa-300 font-medium text-cafe-900' : 'border-beige-300 bg-white text-cafe-700 hover:bg-beige-200'
                 }`}
               >
                 {c.nombre}
@@ -65,13 +65,13 @@ export default function SelectorInsumo({ insumos, idsEnUso, onElegir, onCerrar }
             grupos.map((g) => (
               <div key={g.id} className="mb-4">
                 <h3 className="mb-1 text-xs font-semibold tracking-wide text-cafe-500 uppercase">{g.nombre}</h3>
-                <ul className="divide-y divide-crema-200 rounded-xl border border-crema-200">
+                <ul className="divide-y divide-beige-200 rounded-xl border border-beige-200">
                   {g.items.map((i) => (
                     <li key={i.id}>
-                      <button type="button" onClick={() => onElegir(i)} className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-crema-100">
+                      <button type="button" onClick={() => onElegir(i)} className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-beige-100">
                         <span className="min-w-0">
                           <span className="block truncate font-medium">{i.nombre}</span>
-                          {idsEnUso.has(i.id) && <span className="text-xs text-terracota-600">Ya está en la vela</span>}
+                          {idsEnUso.has(i.id) && <span className="text-xs text-rosa-600">Ya está en la vela</span>}
                         </span>
                         <span className="shrink-0 text-sm text-cafe-500">
                           {formatearPesos(costoUnitario(i))} / {unidadDeUso(i)}

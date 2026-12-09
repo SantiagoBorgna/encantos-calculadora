@@ -40,7 +40,7 @@ export default function DetalleHistorial() {
   if (error || !datos) {
     return (
       <section>
-        <Link to="/historial" className="text-sm text-cafe-500 underline">← Historial</Link>
+        <Link to="/historial" className="text-sm text-cafe-500 hover:text-rosa-600">← Historial</Link>
         <p className="mt-6 text-cafe-700">{error || 'Este registro no existe o fue borrado.'}</p>
       </section>
     )
@@ -123,7 +123,7 @@ export default function DetalleHistorial() {
 
   return (
     <section>
-      <Link to="/historial" className="text-sm text-cafe-500 underline">← Historial</Link>
+      <Link to="/historial" className="text-sm text-cafe-500 hover:text-rosa-600">← Historial</Link>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <h1 className="text-2xl font-semibold">{r.nombre}</h1>
@@ -133,7 +133,7 @@ export default function DetalleHistorial() {
         {esVenta ? 'Vendida el' : 'Guardado el'} {formatearFecha(fechaDeRegistro(r))}
         {r.cliente && ` · Cliente: ${r.cliente}`}
       </p>
-      {r.notas && <p className="mt-2 rounded-lg bg-crema-50 px-3 py-2 text-sm whitespace-pre-line text-cafe-700">{r.notas}</p>}
+      {r.notas && <p className="mt-2 rounded-lg bg-beige-50 px-3 py-2 text-sm whitespace-pre-line text-cafe-700">{r.notas}</p>}
 
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" className="btn-primario" onClick={duplicar}>Duplicar con precios de hoy</button>
@@ -145,12 +145,12 @@ export default function DetalleHistorial() {
         <button type="button" className="btn-peligro" onClick={pedirBorrado}>Borrar</button>
       </div>
 
-      <div className="mt-4 rounded-xl border border-crema-200 bg-white">
-        <div className="flex items-baseline justify-between border-b border-crema-200 px-4 py-3">
-          <h2 className="font-semibold">Materiales por vela</h2>
+      <div className="mt-4 rounded-xl border border-beige-200 bg-white">
+        <div className="flex items-baseline justify-between border-b border-beige-200 px-4 py-3">
+          <h2 className="font-semibold">Materiales</h2>
           <span className="text-xs text-cafe-500">Precios al {formatearFecha(r.created_at)}</span>
         </div>
-        <ul className="divide-y divide-crema-200">
+        <ul className="divide-y divide-beige-200">
           {items.map((i) => {
             const unidad = unidadDeUso({ categoria: i.categoria_snapshot, unidad_base: i.unidad_snapshot })
             return (
@@ -166,19 +166,19 @@ export default function DetalleHistorial() {
             )
           })}
         </ul>
-        <dl className="space-y-1 rounded-b-xl bg-crema-100 px-4 py-4 text-sm">
-          <Fila nombre="Costo de materiales por vela" valor={formatearPesos(r.costo_materiales_unitario)} />
+        <dl className="space-y-1 rounded-b-xl bg-beige-100 px-4 py-4 text-sm">
+          <Fila nombre="Costo de materiales" valor={formatearPesos(r.costo_materiales_unitario)} />
           <Fila
             nombre={manual ? 'Precio fijado a mano' : 'Mano de obra'}
             valor={manual ? formatearPesos(r.precio_unitario_manual) : `${formatearDecimal(r.porcentaje_mano_obra)} %`}
           />
           {manual && <Fila nombre="% resultante" valor={`${formatearDecimal(r.porcentaje_mano_obra)} %`} />}
-          <Fila nombre="Precio por vela" valor={formatearPesos(r.precio_unitario)} />
-          <Fila nombre="Ganancia por vela" valor={formatearPesos(r.ganancia_unitaria)} negativo={Number(r.ganancia_unitaria) < 0} />
+          <Fila nombre="Precio" valor={formatearPesos(r.precio_unitario)} />
+          <Fila nombre="Ganancia" valor={formatearPesos(r.ganancia_unitaria)} negativo={Number(r.ganancia_unitaria) < 0} />
         </dl>
       </div>
 
-      <div className="mt-4 rounded-xl border border-crema-200 bg-white p-4">
+      <div className="mt-4 rounded-xl border border-beige-200 bg-white p-4">
         <h2 className="mb-2 font-semibold">
           Total para {formatearNumero(r.cantidad)} {Number(r.cantidad) === 1 ? 'vela' : 'velas'}
         </h2>

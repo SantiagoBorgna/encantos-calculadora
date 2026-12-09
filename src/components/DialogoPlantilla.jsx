@@ -50,7 +50,7 @@ export default function DialogoPlantilla({ nombreInicial = '', porcentajeActual,
       <form onSubmit={enviar} className="w-full rounded-t-2xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl md:max-w-md md:rounded-2xl">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Guardar como plantilla</h2>
-          <button type="button" onClick={onCerrar} className="rounded-lg p-1 text-cafe-500 hover:bg-crema-200" aria-label="Cerrar">
+          <button type="button" onClick={onCerrar} className="rounded-lg p-1 text-cafe-500 hover:bg-beige-200" aria-label="Cerrar">
             <IconoCerrar />
           </button>
         </div>
@@ -59,11 +59,11 @@ export default function DialogoPlantilla({ nombreInicial = '', porcentajeActual,
           <fieldset className="mb-4 space-y-2">
             <legend className="sr-only">Qué hacer</legend>
             <label className="flex items-center gap-2">
-              <input type="radio" name="modo" className="accent-terracota-500" checked={modo === 'actualizar'} onChange={() => cambiarModo('actualizar')} />
+              <input type="radio" name="modo" className="accent-rosa-500" checked={modo === 'actualizar'} onChange={() => cambiarModo('actualizar')} />
               Actualizar "{plantillaOrigen.nombre}"
             </label>
             <label className="flex items-center gap-2">
-              <input type="radio" name="modo" className="accent-terracota-500" checked={modo === 'nueva'} onChange={() => cambiarModo('nueva')} />
+              <input type="radio" name="modo" className="accent-rosa-500" checked={modo === 'nueva'} onChange={() => cambiarModo('nueva')} />
               Crear una nueva
             </label>
           </fieldset>
@@ -73,7 +73,7 @@ export default function DialogoPlantilla({ nombreInicial = '', porcentajeActual,
         <input id="pl-nombre" className="campo" autoFocus placeholder="Ej. Vela frasco 200 g" value={nombre} onChange={(e) => { setNombre(e.target.value); setError('') }} />
 
         <label className="mt-4 flex items-start gap-2 text-sm">
-          <input type="checkbox" className="mt-0.5 accent-terracota-500" checked={usarDefault || !hayPorcentajePropio} disabled={!hayPorcentajePropio} onChange={(e) => setUsarDefault(e.target.checked)} />
+          <input type="checkbox" className="mt-0.5 accent-rosa-500" checked={usarDefault || !hayPorcentajePropio} disabled={!hayPorcentajePropio} onChange={(e) => setUsarDefault(e.target.checked)} />
           <span>
             Usar el % por defecto de Ajustes ({formatearDecimal(porcentajeDefault)} %)
             {hayPorcentajePropio && !usarDefault && (

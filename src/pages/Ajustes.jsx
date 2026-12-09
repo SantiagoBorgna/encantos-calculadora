@@ -45,7 +45,7 @@ export default function Ajustes() {
     <section>
       <h1 className="text-2xl font-semibold">Ajustes</h1>
 
-      <form onSubmit={guardar} className="mt-6 rounded-xl border border-crema-200 bg-white p-4">
+      <form onSubmit={guardar} className="mt-6 rounded-xl border border-beige-200 bg-white p-4">
         <label htmlFor="porcentaje-default" className="etiqueta">% de mano de obra por defecto</label>
         <p className="mb-2 text-sm text-cafe-500">
           Es la ganancia sobre el costo de materiales. Se usa al empezar un cálculo nuevo.
@@ -75,7 +75,7 @@ export default function Ajustes() {
 
       <FormCantidades config={config} setConfig={setConfig} userId={session?.user?.id} />
 
-      <div className="mt-6 rounded-xl border border-crema-200 bg-white p-4">
+      <div className="mt-6 rounded-xl border border-beige-200 bg-white p-4">
         <p className="text-sm text-cafe-500">Sesión iniciada como</p>
         <p className="font-medium break-all">{session?.user?.email}</p>
         <button type="button" className="btn-secundario mt-4" onClick={cerrarSesion} disabled={saliendo}>
@@ -111,7 +111,7 @@ function FormCantidades({ config, setConfig, userId }) {
   }
 
   return (
-    <form onSubmit={guardar} className="mt-4 rounded-xl border border-crema-200 bg-white p-4">
+    <form onSubmit={guardar} className="mt-4 rounded-xl border border-beige-200 bg-white p-4">
       <label htmlFor="cantidades-rapidas" className="etiqueta">Cantidades rápidas del simulador</label>
       <p className="mb-2 text-sm text-cafe-500">
         Separadas por coma, hasta {MAX_CANTIDADES_RAPIDAS}. Ej.: 1, 5, 10, 15, 20, 30.

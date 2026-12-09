@@ -92,7 +92,7 @@ export default function InsumoForm({ insumo, categoriaSugerida, onGuardar, onCer
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">{editando ? 'Editar insumo' : 'Nuevo insumo'}</h2>
-          <button type="button" onClick={onCerrar} className="rounded-lg p-1 text-cafe-500 hover:bg-crema-200" aria-label="Cerrar">
+          <button type="button" onClick={onCerrar} className="rounded-lg p-1 text-cafe-500 hover:bg-beige-200" aria-label="Cerrar">
             <IconoCerrar />
           </button>
         </div>
@@ -150,7 +150,7 @@ export default function InsumoForm({ insumo, categoriaSugerida, onGuardar, onCer
         <label className="etiqueta mt-4" htmlFor="notas">Notas <span className="font-normal text-cafe-500">(opcional)</span></label>
         <textarea id="notas" rows={2} className="campo" placeholder="Proveedor, medida…" value={form.notas} onChange={(e) => cambiar('notas', e.target.value)} />
 
-        <div className="mt-4 rounded-lg bg-crema-100 px-3 py-2 text-sm">
+        <div className="mt-4 rounded-lg bg-beige-100 px-3 py-2 text-sm">
           Costo unitario:{' '}
           <strong>{vistaPrevia ? `${formatearPesos(vistaPrevia.costo)} / ${vistaPrevia.unidad}` : '—'}</strong>
         </div>

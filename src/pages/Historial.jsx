@@ -17,9 +17,9 @@ function normalizar(texto) {
 
 export function EtiquetaTipo({ tipo }) {
   return tipo === 'venta' ? (
-    <span className="rounded-full bg-terracota-500/10 px-2 py-0.5 text-xs font-medium text-terracota-700">Venta</span>
+    <span className="rounded-full bg-rosa-100 px-2 py-0.5 text-xs font-medium text-rosa-700">Venta</span>
   ) : (
-    <span className="rounded-full bg-crema-200 px-2 py-0.5 text-xs font-medium text-cafe-700">Cálculo</span>
+    <span className="rounded-full bg-beige-200 px-2 py-0.5 text-xs font-medium text-cafe-700">Cálculo</span>
   )
 }
 
@@ -68,7 +68,7 @@ export default function Historial() {
             type="button"
             onClick={() => setFiltro(f.id)}
             className={`rounded-full border px-3 py-1 text-sm ${
-              filtro === f.id ? 'border-terracota-500 bg-terracota-500 text-white' : 'border-crema-300 bg-white text-cafe-700 hover:bg-crema-200'
+              filtro === f.id ? 'border-rosa-300 bg-rosa-300 font-medium text-cafe-900' : 'border-beige-300 bg-white text-cafe-700 hover:bg-beige-200'
             }`}
           >
             {f.nombre}
@@ -79,25 +79,25 @@ export default function Historial() {
       {error && (
         <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
           {error}{' '}
-          <button type="button" className="underline" onClick={cargar}>Reintentar</button>
+          <button type="button" className="font-medium text-rosa-600 hover:text-rosa-700" onClick={cargar}>Reintentar</button>
         </div>
       )}
 
       {cargando ? (
         <p className="mt-8 text-center text-cafe-500">Cargando…</p>
       ) : visibles.length === 0 ? (
-        <div className="mt-6 rounded-xl border border-dashed border-crema-300 bg-crema-50 p-8 text-center text-cafe-500">
+        <div className="mt-6 rounded-xl border border-dashed border-beige-300 bg-beige-50 p-8 text-center text-cafe-500">
           {registros.length === 0 ? (
-            <>Todavía no guardaste nada. Desde <Link to="/calcular" className="underline">Calcular</Link> podés guardar un cálculo o registrar una venta.</>
+            <>Todavía no guardaste nada. Desde <Link to="/calcular" className="font-medium text-rosa-600 hover:text-rosa-700">Calcular</Link> podés guardar un cálculo o registrar una venta.</>
           ) : (
             'No hay resultados con ese filtro.'
           )}
         </div>
       ) : (
-        <ul className="mt-4 divide-y divide-crema-200 overflow-hidden rounded-xl border border-crema-200 bg-white">
+        <ul className="mt-4 divide-y divide-beige-200 overflow-hidden rounded-xl border border-beige-200 bg-white">
           {visibles.map((r) => (
             <li key={r.id}>
-              <Link to={`/historial/${r.id}`} className="flex flex-col gap-1 p-3 hover:bg-crema-50 sm:flex-row sm:items-center sm:gap-4">
+              <Link to={`/historial/${r.id}`} className="flex flex-col gap-1 p-3 hover:bg-beige-50 sm:flex-row sm:items-center sm:gap-4">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <p className="truncate font-medium">{r.nombre}</p>
@@ -110,7 +110,7 @@ export default function Historial() {
                 </div>
                 <div className="flex items-baseline justify-between gap-4 text-sm sm:block sm:text-right">
                   <p className="font-semibold">{formatearPesos(r.precio_total)}</p>
-                  <p className={Number(r.ganancia_total) < 0 ? 'text-red-700' : 'text-terracota-700'}>
+                  <p className={Number(r.ganancia_total) < 0 ? 'text-red-700' : 'text-rosa-700'}>
                     Ganancia {formatearPesos(r.ganancia_total)}
                   </p>
                 </div>

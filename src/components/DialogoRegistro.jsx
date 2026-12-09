@@ -41,7 +41,7 @@ export default function DialogoRegistro({ titulo, campos, inicial, textoBoton = 
       <form onSubmit={enviar} className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl md:max-w-md md:rounded-2xl">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">{titulo}</h2>
-          <button type="button" onClick={onCerrar} className="rounded-lg p-1 text-cafe-500 hover:bg-crema-200" aria-label="Cerrar">
+          <button type="button" onClick={onCerrar} className="rounded-lg p-1 text-cafe-500 hover:bg-beige-200" aria-label="Cerrar">
             <IconoCerrar />
           </button>
         </div>
@@ -84,7 +84,7 @@ export default function DialogoRegistro({ titulo, campos, inicial, textoBoton = 
           </>
         )}
 
-        {resumen && <div className="mt-4 rounded-lg bg-crema-100 px-3 py-2 text-sm">{resumen(valores)}</div>}
+        {resumen && <div className="mt-4 rounded-lg bg-beige-100 px-3 py-2 text-sm">{resumen(valores)}</div>}
 
         {error && <p className="error-campo" role="alert">{error}</p>}
 

@@ -30,7 +30,7 @@ export function totalesDeLineas(lineas) {
   return { total: costoMateriales(paraCalcular), cera: resumenCera(paraCalcular) }
 }
 
-// Tarjeta "Materiales por vela": líneas, agregar insumo y costo total. La usan Calcular y el editor de plantillas.
+// Tarjeta "Materiales": líneas, agregar insumo y costo total. La usan Calcular y el editor de plantillas.
 // onCambiarLineas recibe una función (lineasAnteriores) => lineasNuevas.
 export default function EditorMateriales({ insumos, lineas, cargando, onCambiarLineas, textoVacio }) {
   const [selectorAbierto, setSelectorAbierto] = useState(false)
@@ -64,9 +64,9 @@ export default function EditorMateriales({ insumos, lineas, cargando, onCambiarL
   const quitar = (insumoId) => onCambiarLineas((ls) => ls.filter((l) => l.insumo_id !== insumoId))
 
   return (
-    <div className="mt-4 rounded-xl border border-crema-200 bg-white">
-      <div className="border-b border-crema-200 px-4 py-3">
-        <h2 className="font-semibold">Materiales por vela</h2>
+    <div className="mt-4 rounded-xl border border-beige-200 bg-white">
+      <div className="border-b border-beige-200 px-4 py-3">
+        <h2 className="font-semibold">Materiales</h2>
       </div>
 
       {cargando ? (
@@ -74,7 +74,7 @@ export default function EditorMateriales({ insumos, lineas, cargando, onCambiarL
       ) : lineas.length === 0 ? (
         <p className="p-6 text-center text-cafe-500">{textoVacio ?? 'Agregá la cera, la esencia y el resto de los insumos de la vela.'}</p>
       ) : (
-        <ul className="divide-y divide-crema-200">
+        <ul className="divide-y divide-beige-200">
           {lineas.map((l) => (
             <LineaMaterial
               key={l.insumo_id}
@@ -88,17 +88,17 @@ export default function EditorMateriales({ insumos, lineas, cargando, onCambiarL
         </ul>
       )}
 
-      <div className="border-t border-crema-200 p-3">
+      <div className="border-t border-beige-200 p-3">
         <button type="button" className="btn-secundario w-full sm:w-auto" onClick={() => setSelectorAbierto(true)} disabled={cargando}>
           <IconoMas className="h-5 w-5" />
           Agregar insumo
         </button>
       </div>
 
-      <div className="rounded-b-xl bg-crema-100 px-4 py-4">
+      <div className="rounded-b-xl bg-beige-100 px-4 py-4">
         <div className="flex items-baseline justify-between gap-3">
-          <span className="font-medium text-cafe-700">Costo de materiales por vela</span>
-          <span className="text-2xl font-semibold text-terracota-700">{formatearPesos(total)}</span>
+          <span className="font-medium text-cafe-700">Costo de materiales</span>
+          <span className="text-2xl font-semibold text-rosa-700">{formatearPesos(total)}</span>
         </div>
         {(cera.gramosCera > 0 || cera.esencia > 0) && (
           <p className="mt-1 text-sm text-cafe-500">
@@ -123,7 +123,7 @@ function LineaMaterial({ linea, resaltada, refInput, onCambiar, onQuitar }) {
     return (
       <li className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
         <span className="text-red-700">Este insumo ya no existe. Quitalo de la vela.</span>
-        <button type="button" onClick={onQuitar} className="rounded-lg p-1.5 text-cafe-500 hover:bg-crema-200" aria-label="Quitar línea">
+        <button type="button" onClick={onQuitar} className="rounded-lg p-1.5 text-cafe-500 hover:bg-beige-200" aria-label="Quitar línea">
           <IconoCerrar className="h-5 w-5" />
         </button>
       </li>
@@ -132,21 +132,21 @@ function LineaMaterial({ linea, resaltada, refInput, onCambiar, onQuitar }) {
 
   const unidad = unidadDeUso(insumo)
   return (
-    <li className={`px-4 py-3 transition-colors ${resaltada ? 'bg-crema-200' : ''}`}>
+    <li className={`px-4 py-3 transition-colors ${resaltada ? 'bg-beige-200' : ''}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate font-medium">{insumo.nombre}</p>
           <p className="text-sm text-cafe-500">
             {formatearPesos(linea.costoUnitario)} / {unidad}
-            {!insumo.activo && <span className="ml-2 text-terracota-600">(archivado)</span>}
+            {!insumo.activo && <span className="ml-2 text-rosa-600">(archivado)</span>}
           </p>
           {linea.costoAnterior !== undefined && linea.costoUnitario !== null && Math.abs(linea.costoAnterior - linea.costoUnitario) > 1e-9 && (
-            <p className="text-xs text-terracota-700">
+            <p className="text-xs text-rosa-700">
               Antes {formatearPesos(linea.costoAnterior)} → ahora {formatearPesos(linea.costoUnitario)} / {unidad}
             </p>
           )}
         </div>
-        <button type="button" onClick={onQuitar} className="-mt-1 -mr-1.5 rounded-lg p-1.5 text-cafe-500 hover:bg-crema-200" aria-label={`Quitar ${insumo.nombre}`}>
+        <button type="button" onClick={onQuitar} className="-mt-1 -mr-1.5 rounded-lg p-1.5 text-cafe-500 hover:bg-beige-200" aria-label={`Quitar ${insumo.nombre}`}>
           <IconoCerrar className="h-5 w-5" />
         </button>
       </div>

@@ -141,8 +141,8 @@ export default function Insumos() {
             onClick={() => setCategoria(c.id)}
             className={`shrink-0 rounded-full border px-3 py-1 text-sm ${
               categoria === c.id
-                ? 'border-terracota-500 bg-terracota-500 text-white'
-                : 'border-crema-300 bg-white text-cafe-700 hover:bg-crema-200'
+                ? 'border-rosa-300 bg-rosa-300 font-medium text-cafe-900'
+                : 'border-beige-300 bg-white text-cafe-700 hover:bg-beige-200'
             }`}
           >
             {c.nombre}
@@ -152,7 +152,7 @@ export default function Insumos() {
 
       {(cantidadArchivados > 0 || verArchivados) && (
         <label className="mt-3 inline-flex items-center gap-2 text-sm text-cafe-700">
-          <input type="checkbox" checked={verArchivados} onChange={(e) => setVerArchivados(e.target.checked)} className="accent-terracota-500" />
+          <input type="checkbox" checked={verArchivados} onChange={(e) => setVerArchivados(e.target.checked)} className="accent-rosa-500" />
           Ver archivados ({cantidadArchivados})
         </label>
       )}
@@ -160,14 +160,14 @@ export default function Insumos() {
       {error && (
         <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
           {error}{' '}
-          <button type="button" className="underline" onClick={cargar}>Reintentar</button>
+          <button type="button" className="font-medium text-rosa-600 hover:text-rosa-700" onClick={cargar}>Reintentar</button>
         </div>
       )}
 
       {cargando ? (
         <p className="mt-8 text-center text-cafe-500">Cargando…</p>
       ) : grupos.length === 0 ? (
-        <div className="mt-6 rounded-xl border border-dashed border-crema-300 bg-crema-50 p-8 text-center text-cafe-500">
+        <div className="mt-6 rounded-xl border border-dashed border-beige-300 bg-beige-50 p-8 text-center text-cafe-500">
           {insumos.length === 0
             ? 'Todavía no hay insumos. Tocá "Nuevo" para cargar el primero.'
             : verArchivados
@@ -181,7 +181,7 @@ export default function Insumos() {
               <h2 className="mb-2 text-sm font-semibold tracking-wide text-cafe-500 uppercase">
                 {g.nombre} <span className="font-normal">({g.items.length})</span>
               </h2>
-              <ul className="divide-y divide-crema-200 overflow-hidden rounded-xl border border-crema-200 bg-white">
+              <ul className="divide-y divide-beige-200 overflow-hidden rounded-xl border border-beige-200 bg-white">
                 {g.items.map((i) => (
                   <FilaInsumo
                     key={i.id}
@@ -217,14 +217,14 @@ function FilaInsumo({ insumo, onEditar, onGuardarPrecio }) {
   return (
     <li className="flex flex-col gap-1 p-3 sm:flex-row sm:items-center sm:gap-4">
       <button type="button" onClick={onEditar} className="min-w-0 flex-1 text-left">
-        <p className="truncate font-medium hover:text-terracota-600">{insumo.nombre}</p>
+        <p className="truncate font-medium hover:text-rosa-600">{insumo.nombre}</p>
         <p className="text-sm text-cafe-500">
           {textoPresentacion(insumo, formatearNumero)} · actualizado el {formatearFechaCorta(insumo.updated_at)}
         </p>
       </button>
       <div className="flex items-center justify-between gap-3 sm:justify-end">
         <PrecioRapido precio={insumo.precio_presentacion} onGuardar={onGuardarPrecio} />
-        <span className="rounded-md bg-crema-100 px-2 py-1 text-sm whitespace-nowrap text-cafe-700">
+        <span className="rounded-md bg-beige-100 px-2 py-1 text-sm whitespace-nowrap text-cafe-700">
           {formatearPesos(costo)} / {unidadDeUso(insumo)}
         </span>
       </div>
