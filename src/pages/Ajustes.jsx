@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth.jsx'
 import { guardarConfiguracion, olvidarConfiguracion, useConfiguracion } from '../lib/configuracionApi.js'
 import { parsearNumero } from '../lib/insumos.js'
 import { formatearNumero } from '../lib/formato.js'
+import { MAX_CANTIDADES_RAPIDAS, parsearCantidadesRapidas } from '../lib/calculos.js'
 
 export default function Ajustes() {
   const { session } = useAuth()
@@ -70,9 +71,7 @@ export default function Ajustes() {
         {(estado.error || errorCarga) && <p className="error-campo">{estado.error || errorCarga}</p>}
       </form>
 
-      <div className="mt-4 rounded-xl border border-dashed border-crema-300 bg-crema-50 p-4 text-sm text-cafe-500">
-        Las cantidades rápidas del simulador mayorista se configuran acá a partir de la fase 4.
-      </div>
+      <FormCantidades config={config} setConfig={setConfig} userId={session?.user?.id} />
 
       <div className="mt-6 rounded-xl border border-crema-200 bg-white p-4">
         <p className="text-sm text-cafe-500">Sesión iniciada como</p>
@@ -82,5 +81,57 @@ export default function Ajustes() {
         </button>
       </div>
     </section>
+  )
+}
+
+function FormCantidades({ config, setConfig, userId }) {
+  const [texto, setTexto] = useState('')
+  const [estado, setEstado] = useState({ guardando: false, error: '', ok: false })
+
+  useEffect(() => {
+    if (config) setTexto(config.cantidades_rapidas.join(', '))
+  }, [config])
+
+  async function guardar(e) {
+    e.preventDefault()
+    const { cantidades, error } = parsearCantidadesRapidas(texto)
+    if (error) {
+      setEstado({ guardando: false, error, ok: false })
+      return
+    }
+    setEstado({ guardando: true, error: '', ok: false })
+    try {
+      setConfig(await guardarConfiguracion(userId, { cantidades_rapidas: cantidades }))
+      setEstado({ guardando: false, error: '', ok: true })
+    } catch (err) {
+      setEstado({ guardando: false, error: err.message || 'No se pudo guardar.', ok: false })
+    }
+  }
+
+  return (
+    <form onSubmit={guardar} className="mt-4 rounded-xl border border-crema-200 bg-white p-4">
+      <label htmlFor="cantidades-rapidas" className="etiqueta">Cantidades rápidas del simulador</label>
+      <p className="mb-2 text-sm text-cafe-500">
+        Separadas por coma, hasta {MAX_CANTIDADES_RAPIDAS}. Ej.: 1, 5, 10, 15, 20, 30.
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          id="cantidades-rapidas"
+          inputMode="text"
+          className="campo max-w-xs flex-1"
+          value={texto}
+          disabled={!config}
+          onChange={(e) => {
+            setTexto(e.target.value)
+            setEstado((s) => ({ ...s, ok: false, error: '' }))
+          }}
+        />
+        <button type="submit" className="btn-primario" disabled={!config || estado.guardando}>
+          {estado.guardando ? 'Guardando…' : 'Guardar'}
+        </button>
+      </div>
+      {estado.ok && <p className="mt-2 text-sm text-green-700">Guardado.</p>}
+      {estado.error && <p className="error-campo">{estado.error}</p>}
+    </form>
   )
 }

@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { costoUnitario, parsearNumero, unidadDeUso } from '../lib/insumos.js'
-import { calcularPrecio, costoMateriales, resumenCera, subtotalLinea } from '../lib/calculos.js'
+import { calcularPrecio, costoMateriales, parsearCantidad, resumenCera, subtotalLinea } from '../lib/calculos.js'
 import { formatearNumero, formatearPesos } from '../lib/formato.js'
 import { listarInsumos } from '../lib/insumosApi.js'
 import { useCalculoEnCurso } from '../lib/useCalculoEnCurso.js'
-import { useConfiguracion } from '../lib/configuracionApi.js'
+import { CONFIGURACION_DEFAULT, useConfiguracion } from '../lib/configuracionApi.js'
 import SelectorInsumo from '../components/SelectorInsumo.jsx'
 import Confirmar from '../components/Confirmar.jsx'
 import BloquePrecio from '../components/BloquePrecio.jsx'
+import BloqueSimulador from '../components/BloqueSimulador.jsx'
 import { IconoCerrar, IconoMas } from '../components/Iconos.jsx'
 
 const POR_UNIDAD = new Set(['avio', 'contenedor', 'packaging', 'papeleria'])
@@ -73,6 +74,9 @@ export default function Calcular() {
     porcentaje: parsearNumero(calculo.porcentaje),
     precioManual: parsearNumero(calculo.precioManual),
   })
+  const cantidadesRapidas = config?.cantidades_rapidas?.length ? config.cantidades_rapidas : CONFIGURACION_DEFAULT.cantidades_rapidas
+  const cantidadLibre = parsearCantidad(calculo.cantidadLibre)
+  const cantidadElegida = cantidadLibre ?? calculo.cantidad ?? cantidadesRapidas[0]
   const idsEnUso = useMemo(() => new Set(calculo.lineas.map((l) => l.insumo_id)), [calculo.lineas])
 
   function enfocar(insumoId) {
@@ -177,6 +181,16 @@ export default function Calcular() {
         onVolverAPorcentaje={() => setCalculo((c) => ({ ...c, modo: 'porcentaje' }))}
       />
 
+      <BloqueSimulador
+        base={{ costoMateriales: total, precioUnitario: precio.precioUnitario, gananciaUnitaria: precio.gananciaUnitaria }}
+        cantidadesRapidas={cantidadesRapidas}
+        cantidad={cantidadElegida}
+        cantidadLibreTexto={calculo.cantidadLibre ?? ''}
+        cantidadLibre={cantidadLibre}
+        onElegir={(n) => setCalculo((c) => ({ ...c, cantidad: n, cantidadLibre: '' }))}
+        onCambiarLibre={(v) => setCalculo((c) => ({ ...c, cantidadLibre: v }))}
+      />
+
       <p className="mt-4 text-sm text-cafe-500">
         Los precios salen de <Link to="/insumos" className="underline">Insumos</Link> y se actualizan solos si los cambiás.
       </p>
@@ -192,7 +206,7 @@ export default function Calcular() {
           textoConfirmar="Limpiar"
           peligro
           onConfirmar={() => {
-            setCalculo({ lineas: [], modo: 'porcentaje', porcentaje: porcentajeDefault, precioManual: '' })
+            setCalculo({ lineas: [], modo: 'porcentaje', porcentaje: porcentajeDefault, precioManual: '', cantidad: cantidadesRapidas[0], cantidadLibre: '' })
             setConfirmarLimpiar(false)
           }}
           onCancelar={() => setConfirmarLimpiar(false)}
