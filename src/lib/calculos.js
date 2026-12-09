@@ -61,3 +61,41 @@ export function calcularPrecio({ costoMateriales: costo, modo = 'porcentaje', po
     debajoDelCosto: manoObra < 0,
   }
 }
+
+// Lote de N velas: todo se cuenta por vela (sin costos extra por lote).
+export function calcularLote({ costoMateriales: costo, precioUnitario, gananciaUnitaria }, cantidad) {
+  const n = Number(cantidad)
+  const valido = (v) => v !== null && v !== undefined && Number.isFinite(Number(v))
+  const por = (v) => (valido(v) ? Number(v) * n : null)
+  return {
+    cantidad: n,
+    costoUnitario: valido(costo) ? Number(costo) : null,
+    costoLote: por(costo),
+    precioUnitario: valido(precioUnitario) ? Number(precioUnitario) : null,
+    precioTotal: por(precioUnitario),
+    gananciaUnitaria: valido(gananciaUnitaria) ? Number(gananciaUnitaria) : null,
+    gananciaTotal: por(gananciaUnitaria),
+  }
+}
+
+// Cantidad libre del simulador: entero mayor a 0, o null.
+export function parsearCantidad(texto) {
+  const s = String(texto ?? '').trim().replace(/\./g, '')
+  if (!/^\d+$/.test(s)) return null
+  const n = Number(s)
+  return n > 0 ? n : null
+}
+
+// "1, 5, 10" → { cantidades: [1, 5, 10] }. Entre 1 y 6 enteros mayores a 0, ordenados y sin repetir.
+export const MAX_CANTIDADES_RAPIDAS = 6
+export function parsearCantidadesRapidas(texto) {
+  const partes = String(texto ?? '').split(/[,;\s]+/).filter(Boolean)
+  const numeros = partes.map(parsearCantidad)
+  if (partes.length === 0) return { cantidades: null, error: 'Escribí al menos una cantidad.' }
+  if (numeros.some((n) => n === null)) return { cantidades: null, error: 'Usá solo números enteros mayores a 0, separados por coma.' }
+  const cantidades = [...new Set(numeros)].sort((a, b) => a - b)
+  if (cantidades.length > MAX_CANTIDADES_RAPIDAS) {
+    return { cantidades: null, error: `Como máximo ${MAX_CANTIDADES_RAPIDAS} cantidades.` }
+  }
+  return { cantidades, error: null }
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { calcularPrecio, costoMateriales, resumenCera, subtotalLinea } from './calculos.js'
+import { calcularLote, calcularPrecio, costoMateriales, parsearCantidad, parsearCantidadesRapidas, resumenCera, subtotalLinea } from './calculos.js'
 
 // Vela "Frasco 200 g vainilla" del spec (sección 5).
 const velaEjemplo = [
@@ -91,5 +91,50 @@ describe('mano de obra y precio (spec, sección 5)', () => {
   it('campo vacío → sin resultado', () => {
     expect(calcularPrecio({ costoMateriales: 5865, porcentaje: '' }).precioUnitario).toBeNull()
     expect(calcularPrecio({ costoMateriales: 5865, modo: 'precio', precioManual: null }).precioUnitario).toBeNull()
+  })
+})
+
+describe('simulador mayorista (tabla del spec, 50 %)', () => {
+  const precio = calcularPrecio({ costoMateriales: 5865, porcentaje: 50 })
+  const base = { costoMateriales: 5865, ...precio }
+  it.each([
+    [1, 5865, 8797.5, 2932.5],
+    [30, 175950, 263925, 87975],
+    [50, 293250, 439875, 146625],
+    [70, 410550, 615825, 205275],
+  ])('%i velas → costo %d, precio %d, ganancia %d', (n, costo, total, ganancia) => {
+    const lote = calcularLote(base, n)
+    expect(lote.costoLote).toBeCloseTo(costo, 8)
+    expect(lote.precioTotal).toBeCloseTo(total, 8)
+    expect(lote.gananciaTotal).toBeCloseTo(ganancia, 8)
+    expect(lote.costoUnitario).toBe(5865)
+  })
+
+  it('precio manual $ 9.500 × 50 → total $ 475.000 y ganancia $ 181.750', () => {
+    const manual = calcularPrecio({ costoMateriales: 5865, modo: 'precio', precioManual: 9500 })
+    const lote = calcularLote({ costoMateriales: 5865, ...manual }, 50)
+    expect(lote.precioTotal).toBe(475000)
+    expect(lote.gananciaTotal).toBeCloseTo(181750, 8)
+  })
+
+  it('sin precio → totales null', () => {
+    const lote = calcularLote({ costoMateriales: 100, precioUnitario: null, gananciaUnitaria: null }, 10)
+    expect(lote.costoLote).toBe(1000)
+    expect(lote.precioTotal).toBeNull()
+  })
+})
+
+describe('cantidades', () => {
+  it.each([['30', 30], ['1.000', 1000], [' 5 ', 5], ['0', null], ['2,5', null], ['-3', null], ['', null], ['abc', null]])(
+    'cantidad libre %s → %s',
+    (t, n) => expect(parsearCantidad(t)).toBe(n),
+  )
+  it('cantidades rápidas se ordenan y no se repiten', () => {
+    expect(parsearCantidadesRapidas('30, 1, 5 10;15 20, 5')).toEqual({ cantidades: [1, 5, 10, 15, 20, 30], error: null })
+  })
+  it('rechaza más de 6, vacías o inválidas', () => {
+    expect(parsearCantidadesRapidas('1,2,3,4,5,6,7').error).toBeTruthy()
+    expect(parsearCantidadesRapidas('').error).toBeTruthy()
+    expect(parsearCantidadesRapidas('1, dos').error).toBeTruthy()
   })
 })
