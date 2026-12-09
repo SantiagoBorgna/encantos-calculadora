@@ -2,7 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { costoUnitario, parsearNumero, unidadDeUso } from '../lib/insumos.js'
 import { calcularPrecio, costoMateriales, parsearCantidad, resumenCera, subtotalLinea } from '../lib/calculos.js'
-import { formatearNumero, formatearPesos } from '../lib/formato.js'
+import { formatearNumero, formatearPesos, hoyLocal } from '../lib/formato.js'
+import { armarRegistro } from '../lib/historial.js'
+import { guardarRegistro } from '../lib/historialApi.js'
+import DialogoRegistro from '../components/DialogoRegistro.jsx'
 import { listarInsumos } from '../lib/insumosApi.js'
 import { useCalculoEnCurso } from '../lib/useCalculoEnCurso.js'
 import { CONFIGURACION_DEFAULT, useConfiguracion } from '../lib/configuracionApi.js'
@@ -22,6 +25,8 @@ export default function Calcular() {
   const [selectorAbierto, setSelectorAbierto] = useState(false)
   const [confirmarLimpiar, setConfirmarLimpiar] = useState(false)
   const [resaltada, setResaltada] = useState(null)
+  const [dialogo, setDialogo] = useState(null) // 'calculo' | 'venta'
+  const [aviso, setAviso] = useState(null)
   const inputs = useRef(new Map())
   const { config } = useConfiguracion()
   const porcentajeDefault = config ? formatearNumero(config.porcentaje_mano_obra_default) : null
@@ -77,6 +82,31 @@ export default function Calcular() {
   const cantidadesRapidas = config?.cantidades_rapidas?.length ? config.cantidades_rapidas : CONFIGURACION_DEFAULT.cantidades_rapidas
   const cantidadLibre = parsearCantidad(calculo.cantidadLibre)
   const cantidadElegida = cantidadLibre ?? calculo.cantidad ?? cantidadesRapidas[0]
+  const puedeGuardar = total > 0 && precio.precioUnitario !== null
+
+  async function guardar(tipo, valores) {
+    const cantidad = parsearCantidad(valores.cantidad)
+    if (!cantidad) return 'La cantidad tiene que ser un número entero mayor a 0.'
+    const { registro, items, error } = armarRegistro({
+      lineas: lineas.map((l) => ({ insumo: l.insumo, cantidad: l.cantidadNumero })),
+      modo,
+      porcentaje: parsearNumero(calculo.porcentaje),
+      precioManual: parsearNumero(calculo.precioManual),
+      cantidad,
+      nombre: valores.nombre,
+      tipo,
+      cliente: valores.cliente,
+      fechaVenta: valores.fecha,
+      notas: valores.notas,
+      plantillaId: calculo.plantillaId,
+    })
+    if (error) return error
+    const { id } = await guardarRegistro({ registro, items })
+    setDialogo(null)
+    setAviso({ id, tipo })
+    return null
+  }
+
   const idsEnUso = useMemo(() => new Set(calculo.lineas.map((l) => l.insumo_id)), [calculo.lineas])
 
   function enfocar(insumoId) {
@@ -123,6 +153,12 @@ export default function Calcular() {
           {error}{' '}
           <button type="button" className="underline" onClick={cargar}>Reintentar</button>
         </div>
+      )}
+
+      {calculo.origen && (
+        <p className="mt-3 text-sm text-cafe-500">
+          Copia de <Link to={`/historial/${calculo.origen.id}`} className="underline">{calculo.origen.nombre}</Link>, con los precios de hoy.
+        </p>
       )}
 
       <div className="mt-4 rounded-xl border border-crema-200 bg-white">
@@ -191,12 +227,53 @@ export default function Calcular() {
         onCambiarLibre={(v) => setCalculo((c) => ({ ...c, cantidadLibre: v }))}
       />
 
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+        <button type="button" className="btn-primario" disabled={!puedeGuardar} onClick={() => setDialogo('calculo')}>
+          Guardar en historial
+        </button>
+        <button type="button" className="btn-secundario" disabled={!puedeGuardar} onClick={() => setDialogo('venta')}>
+          Registrar como venta
+        </button>
+      </div>
+
+      {aviso && (
+        <div role="status" className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
+          <span>{aviso.tipo === 'venta' ? 'Venta registrada.' : 'Guardado en historial.'}</span>
+          <span className="flex items-center gap-3">
+            <Link to={`/historial/${aviso.id}`} className="font-medium underline">Ver</Link>
+            <button type="button" onClick={() => setAviso(null)} aria-label="Cerrar aviso"><IconoCerrar className="h-4 w-4" /></button>
+          </span>
+        </div>
+      )}
+
       <p className="mt-4 text-sm text-cafe-500">
         Los precios salen de <Link to="/insumos" className="underline">Insumos</Link> y se actualizan solos si los cambiás.
       </p>
 
       {selectorAbierto && (
         <SelectorInsumo insumos={insumos} idsEnUso={idsEnUso} onElegir={elegir} onCerrar={() => setSelectorAbierto(false)} />
+      )}
+
+      {dialogo && (
+        <DialogoRegistro
+          titulo={dialogo === 'venta' ? 'Registrar como venta' : 'Guardar en historial'}
+          campos={dialogo === 'venta' ? ['nombre', 'cliente', 'cantidad', 'fecha', 'notas'] : ['nombre', 'cantidad', 'notas']}
+          inicial={{ nombre: calculo.origen?.nombre ?? '', cantidad: String(cantidadElegida), fecha: hoyLocal() }}
+          textoBoton={dialogo === 'venta' ? 'Registrar venta' : 'Guardar'}
+          resumen={(v) => {
+            const n = parsearCantidad(v.cantidad)
+            return n ? (
+              <>
+                {formatearNumero(n)} × {formatearPesos(precio.precioUnitario)} = <strong>{formatearPesos(precio.precioUnitario * n)}</strong>
+                {' · '}ganancia {formatearPesos(precio.gananciaUnitaria * n)}
+              </>
+            ) : (
+              'Indicá la cantidad.'
+            )
+          }}
+          onGuardar={(v) => guardar(dialogo, v)}
+          onCerrar={() => setDialogo(null)}
+        />
       )}
 
       {confirmarLimpiar && (
@@ -206,6 +283,7 @@ export default function Calcular() {
           textoConfirmar="Limpiar"
           peligro
           onConfirmar={() => {
+            setAviso(null)
             setCalculo({ lineas: [], modo: 'porcentaje', porcentaje: porcentajeDefault, precioManual: '', cantidad: cantidadesRapidas[0], cantidadLibre: '' })
             setConfirmarLimpiar(false)
           }}
@@ -241,6 +319,11 @@ function LineaMaterial({ linea, resaltada, refInput, onCambiar, onQuitar }) {
             {formatearPesos(linea.costoUnitario)} / {unidad}
             {!insumo.activo && <span className="ml-2 text-terracota-600">(archivado)</span>}
           </p>
+          {linea.costoAnterior !== undefined && linea.costoUnitario !== null && Math.abs(linea.costoAnterior - linea.costoUnitario) > 1e-9 && (
+            <p className="text-xs text-terracota-700">
+              Antes {formatearPesos(linea.costoAnterior)} → ahora {formatearPesos(linea.costoUnitario)} / {unidad}
+            </p>
+          )}
         </div>
         <button type="button" onClick={onQuitar} className="-mt-1 -mr-1.5 rounded-lg p-1.5 text-cafe-500 hover:bg-crema-200" aria-label={`Quitar ${insumo.nombre}`}>
           <IconoCerrar className="h-5 w-5" />

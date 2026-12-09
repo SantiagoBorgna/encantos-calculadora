@@ -42,3 +42,18 @@ export function formatearDecimal(valor, { fijo = false } = {}) {
   if (valor === null || valor === undefined || !Number.isFinite(Number(valor))) return ''
   return (fijo ? decimal2Fijo : decimal2).format(Number(valor))
 }
+
+// "dd/mm/aaaa". Acepta fechas solas ("2026-12-09", sin correr de día por la zona horaria) o timestamps.
+export function formatearFecha(fecha) {
+  if (!fecha) return ''
+  const soloDia = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha)
+  const d = soloDia ? new Date(Number(soloDia[1]), Number(soloDia[2]) - 1, Number(soloDia[3])) : new Date(fecha)
+  return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+}
+
+// Hoy en hora local, "YYYY-MM-DD" (para <input type="date">).
+export function hoyLocal() {
+  const d = new Date()
+  const dos = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`
+}
