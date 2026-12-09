@@ -3,7 +3,7 @@ import { supabase } from './supabase.js'
 
 export const CONFIGURACION_DEFAULT = {
   porcentaje_mano_obra_default: 50,
-  cantidades_rapidas: [1, 30, 50, 70],
+  cantidades_rapidas: [1, 5, 10, 15, 20, 30],
 }
 
 // Se guarda en memoria para no pedirla de nuevo en cada pantalla.

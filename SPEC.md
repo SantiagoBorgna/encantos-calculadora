@@ -88,7 +88,7 @@ Categorías y unidad base esperada:
 | Campo | Default |
 |---|---|
 | `porcentaje_mano_obra_default` | 50 |
-| `cantidades_rapidas` | `[1, 30, 50, 70]` |
+| `cantidades_rapidas` | `[1, 5, 10, 15, 20, 30]` |
 
 ### 3.3 `plantillas` (recetas reutilizables, sin precios congelados)
 
@@ -183,7 +183,7 @@ Una sola pantalla con tres bloques, recalculando en vivo:
 - Alternativa: escribir un **precio de venta** y que calcule el % resultante y la ganancia. Los dos campos están vinculados (cambiar uno actualiza el otro).
 
 **Bloque C — Simulador mayorista**
-- Botones rápidos 1 / 30 / 50 / 70 + campo de cantidad libre.
+- Botones rápidos 1 / 5 / 10 / 15 / 20 / 30 (editables en Ajustes) + campo de cantidad libre.
 - Tabla con la cantidad elegida (o las cuatro a la vez en PC):
   costo del lote, costo por unidad, precio al cliente (unitario y total), ganancia neta (unitaria y total).
 
@@ -323,6 +323,7 @@ Cada fase termina con algo usable y se revisa antes de seguir.
 - Se incorporan **plantillas** (sección 3.3 y 4.4) además del historial.
 - Una venta = un cálculo con cliente, fecha, cantidad y precio. Nada más.
 - Sin merma, sin redondeo automático, sin impuestos ni comisiones. Descuentos mayoristas: se cambia el % a mano.
+- Cantidades rápidas del simulador por defecto: 1, 5, 10, 15, 20 y 30 (cambio del 9-dic; antes 1/30/50/70).
 - Hosting en el subdominio gratuito de Vercel (`algo.vercel.app`).
 - La cuenta de la usuaria se crea a mano en Supabase con el email que pase Santi (no se guarda en el repo).
 - Lenguaje: JavaScript (sin TypeScript). La lógica de cálculo se cubre con tests.
