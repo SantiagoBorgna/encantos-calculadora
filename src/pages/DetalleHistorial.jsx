@@ -9,6 +9,9 @@ import { guardarCalculoEnCurso, leerCalculoEnCurso } from '../lib/useCalculoEnCu
 import { CONFIGURACION_DEFAULT, useConfiguracion } from '../lib/configuracionApi.js'
 import DialogoRegistro from '../components/DialogoRegistro.jsx'
 import Confirmar from '../components/Confirmar.jsx'
+import DialogoPlantilla from '../components/DialogoPlantilla.jsx'
+import { itemsDesdeLineas, validarPlantilla } from '../lib/plantillas.js'
+import { crearPlantilla } from '../lib/plantillasApi.js'
 import { EtiquetaTipo } from './Historial.jsx'
 
 export default function DetalleHistorial() {
@@ -18,7 +21,7 @@ export default function DetalleHistorial() {
   const [datos, setDatos] = useState(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
-  const [dialogo, setDialogo] = useState(null) // 'editar' | 'venta'
+  const [dialogo, setDialogo] = useState(null) // 'editar' | 'venta' | 'plantilla'
   const [confirmacion, setConfirmacion] = useState(null)
 
   useEffect(() => {
@@ -108,6 +111,16 @@ export default function DetalleHistorial() {
     return null
   }
 
+  async function guardarComoPlantilla({ nombre, porcentaje }) {
+    const nuevos = itemsDesdeLineas(items.map((i) => ({ insumo_id: i.insumo_id, cantidad: i.cantidad })))
+    const problema = validarPlantilla({ nombre, items: nuevos })
+    if (problema) return problema
+    const { id: plantillaId } = await crearPlantilla({ nombre: nombre.trim(), porcentaje_mano_obra: porcentaje }, nuevos)
+    setDialogo(null)
+    navigate(`/plantillas/${plantillaId}`)
+    return null
+  }
+
   return (
     <section>
       <Link to="/historial" className="text-sm text-cafe-500 underline">← Historial</Link>
@@ -127,6 +140,7 @@ export default function DetalleHistorial() {
         {!esVenta && (
           <button type="button" className="btn-secundario" onClick={() => setDialogo('venta')}>Convertir en venta</button>
         )}
+        <button type="button" className="btn-secundario" onClick={() => setDialogo('plantilla')}>Guardar como plantilla</button>
         <button type="button" className="btn-secundario" onClick={() => setDialogo('editar')}>Editar</button>
         <button type="button" className="btn-peligro" onClick={pedirBorrado}>Borrar</button>
       </div>
@@ -203,6 +217,16 @@ export default function DetalleHistorial() {
             )
           }}
           onGuardar={convertirEnVenta}
+          onCerrar={() => setDialogo(null)}
+        />
+      )}
+
+      {dialogo === 'plantilla' && (
+        <DialogoPlantilla
+          nombreInicial={r.nombre}
+          porcentajeActual={Number(r.porcentaje_mano_obra)}
+          porcentajeDefault={config?.porcentaje_mano_obra_default ?? CONFIGURACION_DEFAULT.porcentaje_mano_obra_default}
+          onGuardar={guardarComoPlantilla}
           onCerrar={() => setDialogo(null)}
         />
       )}

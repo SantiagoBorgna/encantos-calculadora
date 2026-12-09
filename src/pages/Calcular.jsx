@@ -1,33 +1,34 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { costoUnitario, parsearNumero, unidadDeUso } from '../lib/insumos.js'
-import { calcularPrecio, costoMateriales, parsearCantidad, resumenCera, subtotalLinea } from '../lib/calculos.js'
+import { parsearNumero } from '../lib/insumos.js'
+import { calcularPrecio, parsearCantidad } from '../lib/calculos.js'
 import { formatearNumero, formatearPesos, hoyLocal } from '../lib/formato.js'
 import { armarRegistro } from '../lib/historial.js'
 import { guardarRegistro } from '../lib/historialApi.js'
 import DialogoRegistro from '../components/DialogoRegistro.jsx'
+import DialogoPlantilla from '../components/DialogoPlantilla.jsx'
+import SelectorPlantilla from '../components/SelectorPlantilla.jsx'
+import { estadoDesdePlantilla, itemsDesdeLineas, validarPlantilla } from '../lib/plantillas.js'
+import { actualizarPlantilla, crearPlantilla } from '../lib/plantillasApi.js'
 import { listarInsumos } from '../lib/insumosApi.js'
 import { useCalculoEnCurso } from '../lib/useCalculoEnCurso.js'
 import { CONFIGURACION_DEFAULT, useConfiguracion } from '../lib/configuracionApi.js'
-import SelectorInsumo from '../components/SelectorInsumo.jsx'
+import EditorMateriales, { enriquecerLineas, totalesDeLineas } from '../components/EditorMateriales.jsx'
 import Confirmar from '../components/Confirmar.jsx'
 import BloquePrecio from '../components/BloquePrecio.jsx'
 import BloqueSimulador from '../components/BloqueSimulador.jsx'
-import { IconoCerrar, IconoMas } from '../components/Iconos.jsx'
-
-const POR_UNIDAD = new Set(['avio', 'contenedor', 'packaging', 'papeleria'])
+import { IconoCerrar } from '../components/Iconos.jsx'
 
 export default function Calcular() {
   const [insumos, setInsumos] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
   const [calculo, setCalculo] = useCalculoEnCurso()
-  const [selectorAbierto, setSelectorAbierto] = useState(false)
   const [confirmarLimpiar, setConfirmarLimpiar] = useState(false)
-  const [resaltada, setResaltada] = useState(null)
-  const [dialogo, setDialogo] = useState(null) // 'calculo' | 'venta'
+  const [dialogo, setDialogo] = useState(null) // 'calculo' | 'venta' | 'plantilla'
+  const [selectorPlantilla, setSelectorPlantilla] = useState(false)
+  const [confirmacion, setConfirmacion] = useState(null)
   const [aviso, setAviso] = useState(null)
-  const inputs = useRef(new Map())
   const { config } = useConfiguracion()
   const porcentajeDefault = config ? formatearNumero(config.porcentaje_mano_obra_default) : null
 
@@ -53,25 +54,8 @@ export default function Calcular() {
     cargar()
   }, [cargar])
 
-  // Une cada línea guardada con el insumo actual (precio de hoy).
-  const lineas = useMemo(() => {
-    const porId = new Map(insumos.map((i) => [i.id, i]))
-    return calculo.lineas.map((l) => {
-      const insumo = porId.get(l.insumo_id) ?? null
-      const datos = {
-        ...l,
-        insumo,
-        categoria: insumo?.categoria,
-        costoUnitario: insumo ? costoUnitario(insumo) : null,
-        cantidadNumero: parsearNumero(l.cantidad),
-      }
-      return { ...datos, subtotal: subtotalLinea({ cantidad: datos.cantidadNumero, costoUnitario: datos.costoUnitario }) }
-    })
-  }, [calculo.lineas, insumos])
-
-  const paraCalcular = lineas.map((l) => ({ categoria: l.categoria, cantidad: l.cantidadNumero, costoUnitario: l.costoUnitario }))
-  const total = costoMateriales(paraCalcular)
-  const cera = resumenCera(paraCalcular)
+  const lineas = useMemo(() => enriquecerLineas(calculo.lineas, insumos), [calculo.lineas, insumos])
+  const { total } = totalesDeLineas(lineas)
   const modo = calculo.modo ?? 'porcentaje'
   const precio = calcularPrecio({
     costoMateriales: total,
@@ -107,45 +91,59 @@ export default function Calcular() {
     return null
   }
 
-  const idsEnUso = useMemo(() => new Set(calculo.lineas.map((l) => l.insumo_id)), [calculo.lineas])
+  const pctDefaultNumero = config?.porcentaje_mano_obra_default ?? CONFIGURACION_DEFAULT.porcentaje_mano_obra_default
+  const archivadosEnUso = lineas.filter((l) => l.insumo && !l.insumo.activo).map((l) => l.insumo.nombre)
 
-  function enfocar(insumoId) {
-    setResaltada(insumoId)
-    setTimeout(() => {
-      const input = inputs.current.get(insumoId)
-      input?.scrollIntoView({ block: 'center', behavior: 'smooth' })
-      input?.focus()
-      input?.select()
-    }, 50)
-    setTimeout(() => setResaltada(null), 1500)
-  }
-
-  function elegir(insumo) {
-    setSelectorAbierto(false)
-    if (!idsEnUso.has(insumo.id)) {
-      const cantidad = POR_UNIDAD.has(insumo.categoria) ? '1' : ''
-      setCalculo((c) => ({ ...c, lineas: [...c.lineas, { insumo_id: insumo.id, cantidad }] }))
+  function elegirPlantilla(p) {
+    setSelectorPlantilla(false)
+    const cargar = () => {
+      setAviso(null)
+      setCalculo(estadoDesdePlantilla(p, p.items, pctDefaultNumero, cantidadesRapidas))
+      setConfirmacion(null)
     }
-    enfocar(insumo.id)
+    if (calculo.lineas.length > 0) {
+      setConfirmacion({
+        titulo: 'Reemplazar el cálculo en curso',
+        mensaje: `Se van a reemplazar las líneas actuales por la plantilla "${p.nombre}".`,
+        textoConfirmar: 'Reemplazar',
+        onConfirmar: cargar,
+      })
+    } else {
+      cargar()
+    }
   }
 
-  function cambiarCantidad(insumoId, cantidad) {
-    setCalculo((c) => ({ ...c, lineas: c.lineas.map((l) => (l.insumo_id === insumoId ? { ...l, cantidad } : l)) }))
-  }
-
-  function quitar(insumoId) {
-    setCalculo((c) => ({ ...c, lineas: c.lineas.filter((l) => l.insumo_id !== insumoId) }))
+  async function guardarPlantilla({ modo: modoPlantilla, nombre, porcentaje }) {
+    const items = itemsDesdeLineas(lineas.map((l) => ({ insumo_id: l.insumo ? l.insumo_id : null, cantidad: l.cantidadNumero })))
+    const problema = validarPlantilla({ nombre, items })
+    if (problema) return problema
+    const datos = { nombre: nombre.trim(), porcentaje_mano_obra: porcentaje }
+    let id = calculo.plantillaId
+    if (modoPlantilla === 'actualizar' && id) {
+      await actualizarPlantilla(id, datos, items)
+    } else {
+      id = (await crearPlantilla(datos, items)).id
+    }
+    setCalculo((c) => ({ ...c, plantillaId: id, plantillaNombre: datos.nombre }))
+    setDialogo(null)
+    setAviso({ id, tipo: 'plantilla' })
+    return null
   }
 
   return (
     <section>
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Calcular</h1>
-        {lineas.length > 0 && (
-          <button type="button" className="btn-secundario" onClick={() => setConfirmarLimpiar(true)}>
-            Limpiar
+        <div className="flex gap-2">
+          <button type="button" className="btn-secundario" onClick={() => setSelectorPlantilla(true)} disabled={cargando}>
+            Usar plantilla
           </button>
-        )}
+          {lineas.length > 0 && (
+            <button type="button" className="btn-secundario" onClick={() => setConfirmarLimpiar(true)}>
+              Limpiar
+            </button>
+          )}
+        </div>
       </div>
 
       {error && (
@@ -155,56 +153,28 @@ export default function Calcular() {
         </div>
       )}
 
+      {calculo.plantillaId && calculo.plantillaNombre && !calculo.origen && (
+        <p className="mt-3 text-sm text-cafe-500">
+          Plantilla: <Link to={`/plantillas/${calculo.plantillaId}`} className="underline">{calculo.plantillaNombre}</Link>, con los precios de hoy.
+        </p>
+      )}
+      {archivadosEnUso.length > 0 && (
+        <p className="mt-2 rounded-lg bg-terracota-500/10 px-3 py-2 text-sm text-terracota-700">
+          Ojo: {archivadosEnUso.length === 1 ? 'este insumo está archivado' : 'estos insumos están archivados'}: {archivadosEnUso.join(', ')}.
+        </p>
+      )}
       {calculo.origen && (
         <p className="mt-3 text-sm text-cafe-500">
           Copia de <Link to={`/historial/${calculo.origen.id}`} className="underline">{calculo.origen.nombre}</Link>, con los precios de hoy.
         </p>
       )}
 
-      <div className="mt-4 rounded-xl border border-crema-200 bg-white">
-        <div className="border-b border-crema-200 px-4 py-3">
-          <h2 className="font-semibold">Materiales por vela</h2>
-        </div>
-
-        {cargando ? (
-          <p className="p-6 text-center text-cafe-500">Cargando…</p>
-        ) : lineas.length === 0 ? (
-          <p className="p-6 text-center text-cafe-500">Agregá la cera, la esencia y el resto de los insumos de la vela.</p>
-        ) : (
-          <ul className="divide-y divide-crema-200">
-            {lineas.map((l) => (
-              <LineaMaterial
-                key={l.insumo_id}
-                linea={l}
-                resaltada={resaltada === l.insumo_id}
-                refInput={(el) => (el ? inputs.current.set(l.insumo_id, el) : inputs.current.delete(l.insumo_id))}
-                onCambiar={(v) => cambiarCantidad(l.insumo_id, v)}
-                onQuitar={() => quitar(l.insumo_id)}
-              />
-            ))}
-          </ul>
-        )}
-
-        <div className="border-t border-crema-200 p-3">
-          <button type="button" className="btn-secundario w-full sm:w-auto" onClick={() => setSelectorAbierto(true)} disabled={cargando}>
-            <IconoMas className="h-5 w-5" />
-            Agregar insumo
-          </button>
-        </div>
-
-        <div className="rounded-b-xl bg-crema-100 px-4 py-4">
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="font-medium text-cafe-700">Costo de materiales por vela</span>
-            <span className="text-2xl font-semibold text-terracota-700">{formatearPesos(total)}</span>
-          </div>
-          {(cera.gramosCera > 0 || cera.esencia > 0) && (
-            <p className="mt-1 text-sm text-cafe-500">
-              Cera: {formatearNumero(cera.gramosCera)} g · Esencia: {formatearNumero(cera.esencia)} ml/g
-              {cera.porcentajeEsencia !== null && ` (${formatearNumero(Math.round(cera.porcentajeEsencia * 100) / 100)} % sobre la cera)`}
-            </p>
-          )}
-        </div>
-      </div>
+      <EditorMateriales
+        insumos={insumos}
+        lineas={lineas}
+        cargando={cargando}
+        onCambiarLineas={(f) => setCalculo((c) => ({ ...c, lineas: f(c.lineas) }))}
+      />
 
       <BloquePrecio
         costo={total}
@@ -234,13 +204,16 @@ export default function Calcular() {
         <button type="button" className="btn-secundario" disabled={!puedeGuardar} onClick={() => setDialogo('venta')}>
           Registrar como venta
         </button>
+        <button type="button" className="btn-secundario" disabled={total <= 0} onClick={() => setDialogo('plantilla')}>
+          Guardar como plantilla
+        </button>
       </div>
 
       {aviso && (
         <div role="status" className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
-          <span>{aviso.tipo === 'venta' ? 'Venta registrada.' : 'Guardado en historial.'}</span>
+          <span>{{ venta: 'Venta registrada.', plantilla: 'Plantilla guardada.' }[aviso.tipo] ?? 'Guardado en historial.'}</span>
           <span className="flex items-center gap-3">
-            <Link to={`/historial/${aviso.id}`} className="font-medium underline">Ver</Link>
+            <Link to={aviso.tipo === 'plantilla' ? `/plantillas/${aviso.id}` : `/historial/${aviso.id}`} className="font-medium underline">Ver</Link>
             <button type="button" onClick={() => setAviso(null)} aria-label="Cerrar aviso"><IconoCerrar className="h-4 w-4" /></button>
           </span>
         </div>
@@ -250,15 +223,28 @@ export default function Calcular() {
         Los precios salen de <Link to="/insumos" className="underline">Insumos</Link> y se actualizan solos si los cambiás.
       </p>
 
-      {selectorAbierto && (
-        <SelectorInsumo insumos={insumos} idsEnUso={idsEnUso} onElegir={elegir} onCerrar={() => setSelectorAbierto(false)} />
+      {selectorPlantilla && (
+        <SelectorPlantilla insumos={insumos} porcentajeDefault={pctDefaultNumero} onElegir={elegirPlantilla} onCerrar={() => setSelectorPlantilla(false)} />
       )}
 
-      {dialogo && (
+      {dialogo === 'plantilla' && (
+        <DialogoPlantilla
+          nombreInicial={calculo.origen?.nombre ?? ''}
+          porcentajeActual={precio.porcentaje}
+          porcentajeDefault={pctDefaultNumero}
+          plantillaOrigen={calculo.plantillaId && calculo.plantillaNombre ? { id: calculo.plantillaId, nombre: calculo.plantillaNombre } : null}
+          onGuardar={guardarPlantilla}
+          onCerrar={() => setDialogo(null)}
+        />
+      )}
+
+      {confirmacion && <Confirmar {...confirmacion} onCancelar={() => setConfirmacion(null)} />}
+
+      {(dialogo === 'calculo' || dialogo === 'venta') && (
         <DialogoRegistro
           titulo={dialogo === 'venta' ? 'Registrar como venta' : 'Guardar en historial'}
           campos={dialogo === 'venta' ? ['nombre', 'cliente', 'cantidad', 'fecha', 'notas'] : ['nombre', 'cantidad', 'notas']}
-          inicial={{ nombre: calculo.origen?.nombre ?? '', cantidad: String(cantidadElegida), fecha: hoyLocal() }}
+          inicial={{ nombre: calculo.origen?.nombre ?? calculo.plantillaNombre ?? '', cantidad: String(cantidadElegida), fecha: hoyLocal() }}
           textoBoton={dialogo === 'venta' ? 'Registrar venta' : 'Guardar'}
           resumen={(v) => {
             const n = parsearCantidad(v.cantidad)
@@ -291,59 +277,5 @@ export default function Calcular() {
         />
       )}
     </section>
-  )
-}
-
-function LineaMaterial({ linea, resaltada, refInput, onCambiar, onQuitar }) {
-  const { insumo } = linea
-  const sinCantidad = !(linea.cantidadNumero > 0)
-
-  if (!insumo) {
-    return (
-      <li className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-        <span className="text-red-700">Este insumo ya no existe. Quitalo de la vela.</span>
-        <button type="button" onClick={onQuitar} className="rounded-lg p-1.5 text-cafe-500 hover:bg-crema-200" aria-label="Quitar línea">
-          <IconoCerrar className="h-5 w-5" />
-        </button>
-      </li>
-    )
-  }
-
-  const unidad = unidadDeUso(insumo)
-  return (
-    <li className={`px-4 py-3 transition-colors ${resaltada ? 'bg-crema-200' : ''}`}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate font-medium">{insumo.nombre}</p>
-          <p className="text-sm text-cafe-500">
-            {formatearPesos(linea.costoUnitario)} / {unidad}
-            {!insumo.activo && <span className="ml-2 text-terracota-600">(archivado)</span>}
-          </p>
-          {linea.costoAnterior !== undefined && linea.costoUnitario !== null && Math.abs(linea.costoAnterior - linea.costoUnitario) > 1e-9 && (
-            <p className="text-xs text-terracota-700">
-              Antes {formatearPesos(linea.costoAnterior)} → ahora {formatearPesos(linea.costoUnitario)} / {unidad}
-            </p>
-          )}
-        </div>
-        <button type="button" onClick={onQuitar} className="-mt-1 -mr-1.5 rounded-lg p-1.5 text-cafe-500 hover:bg-crema-200" aria-label={`Quitar ${insumo.nombre}`}>
-          <IconoCerrar className="h-5 w-5" />
-        </button>
-      </div>
-      <div className="mt-2 flex items-center justify-between gap-3">
-        <label className="flex items-center gap-2">
-          <input
-            ref={refInput}
-            inputMode="decimal"
-            aria-label={`Cantidad de ${insumo.nombre}`}
-            className={`campo w-24 py-1.5 text-right ${linea.cantidad !== '' && sinCantidad ? 'border-red-400' : ''}`}
-            placeholder="0"
-            value={linea.cantidad}
-            onChange={(e) => onCambiar(e.target.value)}
-          />
-          <span className="text-sm text-cafe-700">{unidad === 'etiqueta' ? 'etiquetas' : unidad}</span>
-        </label>
-        <span className={`font-semibold ${sinCantidad ? 'text-cafe-500' : ''}`}>{formatearPesos(linea.subtotal)}</span>
-      </div>
-    </li>
   )
 }

@@ -6,9 +6,10 @@ import Login from './pages/Login.jsx'
 import Insumos from './pages/Insumos.jsx'
 import Ajustes from './pages/Ajustes.jsx'
 import Calcular from './pages/Calcular.jsx'
+import Plantillas from './pages/Plantillas.jsx'
+import EditorPlantilla from './pages/EditorPlantilla.jsx'
 import Historial from './pages/Historial.jsx'
 import DetalleHistorial from './pages/DetalleHistorial.jsx'
-import Proximamente from './pages/Proximamente.jsx'
 
 export default function App() {
   const { session, cargando } = useAuth()
@@ -36,7 +37,8 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Navigate to="/calcular" replace />} />
         <Route path="calcular" element={<Calcular />} />
-        <Route path="plantillas" element={<Proximamente titulo="Plantillas" fase="la fase 6" />} />
+        <Route path="plantillas" element={<Plantillas />} />
+        <Route path="plantillas/:id" element={<EditorPlantilla />} />
         <Route path="historial" element={<Historial />} />
         <Route path="historial/:id" element={<DetalleHistorial />} />
         <Route path="insumos" element={<Insumos />} />
