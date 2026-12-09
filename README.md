@@ -22,6 +22,7 @@ Las migraciones están en `supabase/migrations/` y se corren a mano, en orden, d
 
 - `0001_esquema_inicial.sql`: todas las tablas del spec, con RLS (cada usuaria solo ve sus datos).
 - `0002_cantidades_rapidas.sql`: cantidades rápidas por defecto 1, 5, 10, 15, 20 y 30.
+- `0003_esencia_y_unidades.sql`: unidad "cm" (insumos por metro) y cm³ de esencia por kg de cera en Ajustes.
 - `supabase/seed_ejemplo.sql` (opcional): carga los 9 insumos del ejemplo del spec para probar.
 
 El registro público está deshabilitado: las cuentas se crean a mano desde **Authentication > Users**.

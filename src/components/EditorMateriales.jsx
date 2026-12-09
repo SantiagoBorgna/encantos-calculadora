@@ -1,21 +1,28 @@
 import { useMemo, useRef, useState } from 'react'
-import { costoUnitario, parsearNumero, unidadDeUso } from '../lib/insumos.js'
-import { costoMateriales, resumenCera, subtotalLinea } from '../lib/calculos.js'
+import { cantidadInicial, costoUnitario, parsearNumero, unidadDeUso } from '../lib/insumos.js'
+import { cantidadEsenciaAutomatica, costoMateriales, resumenCera, subtotalLinea } from '../lib/calculos.js'
 import { formatearNumero, formatearPesos } from '../lib/formato.js'
 import SelectorInsumo from './SelectorInsumo.jsx'
 import { IconoCerrar, IconoMas } from './Iconos.jsx'
 
-const POR_UNIDAD = new Set(['avio', 'contenedor', 'packaging', 'papeleria'])
-
-// Une cada línea guardada ({ insumo_id, cantidad, costoAnterior? }) con el insumo actual (precio de hoy).
-export function enriquecerLineas(lineas, insumos) {
+// Une cada línea guardada ({ insumo_id, cantidad, auto?, costoAnterior? }) con el insumo actual (precio de hoy).
+// Las esencias con auto: true calculan su cantidad según la cera (cm3PorKg).
+export function enriquecerLineas(lineas, insumos, cm3PorKg = 0) {
   const porId = new Map(insumos.map((i) => [i.id, i]))
+  const esAuto = (l) => l.auto && porId.get(l.insumo_id)?.categoria === 'esencia'
+  const gramosCera = lineas
+    .filter((l) => porId.get(l.insumo_id)?.categoria === 'cera')
+    .reduce((t, l) => t + (parsearNumero(l.cantidad) > 0 ? parsearNumero(l.cantidad) : 0), 0)
+  const autoEsencia = cantidadEsenciaAutomatica(gramosCera, cm3PorKg, lineas.filter(esAuto).length)
   return lineas.map((l) => {
     const insumo = porId.get(l.insumo_id) ?? null
     const costo = insumo ? costoUnitario(insumo) : null
-    const cantidadNumero = parsearNumero(l.cantidad)
+    const auto = esAuto(l)
+    const cantidadNumero = auto ? autoEsencia : parsearNumero(l.cantidad)
     return {
       ...l,
+      ...(auto ? { cantidad: autoEsencia > 0 ? String(autoEsencia).replace('.', ',') : '' } : {}),
+      auto,
       insumo,
       categoria: insumo?.categoria,
       costoUnitario: costo,
@@ -32,7 +39,7 @@ export function totalesDeLineas(lineas) {
 
 // Tarjeta "Materiales": líneas, agregar insumo y costo total. La usan Calcular y el editor de plantillas.
 // onCambiarLineas recibe una función (lineasAnteriores) => lineasNuevas.
-export default function EditorMateriales({ insumos, lineas, cargando, onCambiarLineas, textoVacio }) {
+export default function EditorMateriales({ insumos, lineas, cargando, onCambiarLineas, textoVacio, cm3PorKg }) {
   const [selectorAbierto, setSelectorAbierto] = useState(false)
   const [resaltada, setResaltada] = useState(null)
   const inputs = useRef(new Map())
@@ -53,14 +60,17 @@ export default function EditorMateriales({ insumos, lineas, cargando, onCambiarL
   function elegir(insumo) {
     setSelectorAbierto(false)
     if (!idsEnUso.has(insumo.id)) {
-      const cantidad = POR_UNIDAD.has(insumo.categoria) ? '1' : ''
-      onCambiarLineas((ls) => [...ls, { insumo_id: insumo.id, cantidad }])
+      const auto = insumo.categoria === 'esencia' && cm3PorKg > 0
+      onCambiarLineas((ls) => [...ls, { insumo_id: insumo.id, cantidad: cantidadInicial(insumo), ...(auto ? { auto: true } : {}) }])
     }
     enfocar(insumo.id)
   }
 
+  // Escribir una cantidad pasa la línea a manual.
   const cambiarCantidad = (insumoId, cantidad) =>
-    onCambiarLineas((ls) => ls.map((l) => (l.insumo_id === insumoId ? { ...l, cantidad } : l)))
+    onCambiarLineas((ls) => ls.map((l) => (l.insumo_id === insumoId ? { ...l, cantidad, auto: false } : l)))
+  const volverAAutomatico = (insumoId) =>
+    onCambiarLineas((ls) => ls.map((l) => (l.insumo_id === insumoId ? { ...l, auto: true } : l)))
   const quitar = (insumoId) => onCambiarLineas((ls) => ls.filter((l) => l.insumo_id !== insumoId))
 
   return (
@@ -81,7 +91,9 @@ export default function EditorMateriales({ insumos, lineas, cargando, onCambiarL
               linea={l}
               resaltada={resaltada === l.insumo_id}
               refInput={(el) => (el ? inputs.current.set(l.insumo_id, el) : inputs.current.delete(l.insumo_id))}
+              cm3PorKg={cm3PorKg}
               onCambiar={(v) => cambiarCantidad(l.insumo_id, v)}
+              onAutomatico={() => volverAAutomatico(l.insumo_id)}
               onQuitar={() => quitar(l.insumo_id)}
             />
           ))}
@@ -102,7 +114,7 @@ export default function EditorMateriales({ insumos, lineas, cargando, onCambiarL
         </div>
         {(cera.gramosCera > 0 || cera.esencia > 0) && (
           <p className="mt-1 text-sm text-cafe-500">
-            Cera: {formatearNumero(cera.gramosCera)} g · Esencia: {formatearNumero(cera.esencia)} ml/g
+            Cera: {formatearNumero(cera.gramosCera)} g · Esencia: {formatearNumero(cera.esencia)} cm³
             {cera.porcentajeEsencia !== null && ` (${formatearNumero(Math.round(cera.porcentajeEsencia * 100) / 100)} % sobre la cera)`}
           </p>
         )}
@@ -115,7 +127,7 @@ export default function EditorMateriales({ insumos, lineas, cargando, onCambiarL
   )
 }
 
-function LineaMaterial({ linea, resaltada, refInput, onCambiar, onQuitar }) {
+function LineaMaterial({ linea, resaltada, refInput, onCambiar, onQuitar, onAutomatico, cm3PorKg }) {
   const { insumo } = linea
   const sinCantidad = !(linea.cantidadNumero > 0)
 
@@ -165,6 +177,20 @@ function LineaMaterial({ linea, resaltada, refInput, onCambiar, onQuitar }) {
         </label>
         <span className={`font-semibold ${sinCantidad ? 'text-cafe-500' : ''}`}>{formatearPesos(linea.subtotal)}</span>
       </div>
+      {insumo.categoria === 'esencia' && cm3PorKg > 0 && (
+        <p className="mt-1 text-xs text-cafe-500">
+          {linea.auto ? (
+            <>Automática: {formatearNumero(cm3PorKg)} cm³ por kg de cera{linea.cantidadNumero > 0 ? '' : ' (agregá la cera)'}.</>
+          ) : (
+            <>
+              Cantidad a mano.{' '}
+              <button type="button" className="font-medium text-rosa-600 hover:text-rosa-700" onClick={onAutomatico}>
+                Calcular según la cera ({formatearNumero(cm3PorKg)} cm³/kg)
+              </button>
+            </>
+          )}
+        </p>
+      )}
     </li>
   )
 }

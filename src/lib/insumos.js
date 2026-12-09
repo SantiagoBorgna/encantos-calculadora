@@ -15,18 +15,38 @@ export const UNIDADES = {
   kg: { base: 'g', factor: 1000, nombre: 'kg' },
   g: { base: 'g', factor: 1, nombre: 'g' },
   l: { base: 'ml', factor: 1000, nombre: 'litros' },
-  ml: { base: 'ml', factor: 1, nombre: 'ml' },
+  ml: { base: 'ml', factor: 1, nombre: 'cm³' }, // 1 ml = 1 cm³; en pantalla se muestra cm³
+  metro: { base: 'cm', factor: 100, nombre: 'metros' },
   unidad: { base: 'unidad', factor: 1, nombre: 'unidades' },
   hoja: { base: 'unidad', factor: 1, nombre: 'hojas' },
 }
 
+// Unidades que se ofrecen al cargar un insumo nuevo, por categoría.
+const MEDIDAS_VARIAS = ['unidad', 'metro', 'kg', 'g', 'l', 'ml']
 export const UNIDADES_POR_CATEGORIA = {
   cera: ['kg', 'g'],
-  esencia: ['ml', 'l', 'g', 'kg'],
-  avio: ['unidad'],
+  esencia: ['ml', 'l'],
+  avio: MEDIDAS_VARIAS,
   contenedor: ['unidad'],
-  packaging: ['unidad'],
+  packaging: MEDIDAS_VARIAS,
   papeleria: ['hoja'],
+}
+
+// Unidades que se siguen aceptando (ej. esencias viejas cargadas en g o kg).
+const UNIDADES_ACEPTADAS = { ...UNIDADES_POR_CATEGORIA, esencia: ['ml', 'l', 'g', 'kg'] }
+
+// Unidades a mostrar en el formulario: las de la categoría, más la actual si es una vieja.
+export function unidadesParaFormulario(categoria, unidadActual) {
+  const lista = UNIDADES_POR_CATEGORIA[categoria] ?? []
+  if (unidadActual && !lista.includes(unidadActual) && (UNIDADES_ACEPTADAS[categoria] ?? []).includes(unidadActual)) {
+    return [...lista, unidadActual]
+  }
+  return lista
+}
+
+// Cantidad con la que arranca una línea nueva en la vela: 1 si se cuenta por unidad.
+export function cantidadInicial(insumo) {
+  return insumo.unidad_base === 'unidad' ? '1' : ''
 }
 
 export function esPapeleria(categoria) {
@@ -65,6 +85,7 @@ export function costoUnitario(insumo) {
 export function unidadDeUso(insumo) {
   if (esPapeleria(insumo.categoria)) return 'etiqueta'
   if (insumo.unidad_base === 'unidad') return 'u'
+  if (insumo.unidad_base === 'ml') return 'cm³'
   return insumo.unidad_base
 }
 
@@ -76,6 +97,8 @@ export function textoPresentacion(insumo, formatearNumero = String) {
   if (unidad === 'unidad') nombre = cant === 1 ? 'unidad' : 'unidades'
   if (unidad === 'hoja') nombre = cant === 1 ? 'hoja' : 'hojas'
   if (unidad === 'l') nombre = cant === 1 ? 'litro' : 'litros'
+  if (unidad === 'ml') nombre = 'cm³'
+  if (unidad === 'metro') nombre = cant === 1 ? 'metro' : 'metros'
   let texto = `${formatearNumero(cant)} ${nombre}`
   if (esPapeleria(insumo.categoria) && insumo.rendimiento) {
     texto += ` (${formatearNumero(Number(insumo.rendimiento))} etiquetas c/u)`
@@ -91,7 +114,7 @@ export function filaDesdeFormulario(form) {
 
   if (!CATEGORIAS.some((c) => c.id === form.categoria)) errores.categoria = 'Elegí una categoría.'
 
-  const unidadesValidas = UNIDADES_POR_CATEGORIA[form.categoria] ?? []
+  const unidadesValidas = UNIDADES_ACEPTADAS[form.categoria] ?? []
   if (!unidadesValidas.includes(form.presentacion_unidad)) {
     errores.presentacion_unidad = 'Elegí una unidad.'
   }

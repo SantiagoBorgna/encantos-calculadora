@@ -324,6 +324,9 @@ Cada fase termina con algo usable y se revisa antes de seguir.
 - Una venta = un cálculo con cliente, fecha, cantidad y precio. Nada más.
 - Sin merma, sin redondeo automático, sin impuestos ni comisiones. Descuentos mayoristas: se cambia el % a mano.
 - Cantidades rápidas del simulador por defecto: 1, 5, 10, 15, 20 y 30 (cambio del 9-dic; antes 1/30/50/70).
+- Esencia en cm³ (1 ml = 1 cm³). Regla: 15 cm³ de esencia por cada kg de cera (editable en Ajustes); al agregar una esencia la cantidad se calcula sola según la cera, y si se escribe a mano queda fija (cambio del 9-dic).
+- Otros (antes "Avíos") y Packaging admiten unidades, metros (se usan en cm en la vela), g/kg y cm³/litros.
+- Botón "Generar presupuesto" (Calcular y detalle del historial): imagen vertical 1080×1350 + mensaje para copiar; muestra producto, cantidad, precio unitario, total y validez (7 días por defecto), sin costos ni ganancia ni datos de contacto; un producto por presupuesto; no se guarda en el historial.
 - Hosting en el subdominio gratuito de Vercel (`algo.vercel.app`).
 - La cuenta de la usuaria se crea a mano en Supabase con el email que pase Santi (no se guarda en el repo).
 - Lenguaje: JavaScript (sin TypeScript). La lógica de cálculo se cubre con tests.

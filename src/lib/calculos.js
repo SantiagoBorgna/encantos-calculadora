@@ -13,7 +13,7 @@ export function costoMateriales(lineas) {
   return lineas.reduce((total, l) => total + subtotalLinea(l), 0)
 }
 
-// Ayuda informativa: total de cera (g), total de esencia (ml/g, 1 ml = 1 g) y % de esencia sobre la cera.
+// Ayuda informativa: total de cera (g), total de esencia (cm³) y % de esencia sobre la cera.
 export function resumenCera(lineas) {
   const sumar = (categoria) =>
     lineas
@@ -98,4 +98,14 @@ export function parsearCantidadesRapidas(texto) {
     return { cantidades: null, error: `Como máximo ${MAX_CANTIDADES_RAPIDAS} cantidades.` }
   }
   return { cantidades, error: null }
+}
+
+// Esencia automática: cm³ de esencia por cada kg de cera (ej. 15 cm³/kg), repartidos en partes iguales
+// entre las esencias que están en modo automático. Redondeado a 2 decimales (es lo que se muestra y se guarda).
+export function cantidadEsenciaAutomatica(gramosCera, cm3PorKg, esenciasAutomaticas = 1) {
+  const g = Number(gramosCera)
+  const r = Number(cm3PorKg)
+  const n = Number(esenciasAutomaticas)
+  if (!(g > 0) || !(r > 0) || !(n > 0)) return 0
+  return Math.round(((g / 1000) * r * 100) / n) / 100
 }

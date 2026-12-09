@@ -73,6 +73,8 @@ export default function Ajustes() {
         {(estado.error || errorCarga) && <p className="error-campo">{estado.error || errorCarga}</p>}
       </form>
 
+      <FormEsencia config={config} setConfig={setConfig} userId={session?.user?.id} />
+
       <FormCantidades config={config} setConfig={setConfig} userId={session?.user?.id} />
 
       <div className="mt-6 rounded-xl border border-beige-200 bg-white p-4">
@@ -128,6 +130,61 @@ function FormCantidades({ config, setConfig, userId }) {
             setEstado((s) => ({ ...s, ok: false, error: '' }))
           }}
         />
+        <button type="submit" className="btn-primario" disabled={!config || estado.guardando}>
+          {estado.guardando ? 'Guardando…' : 'Guardar'}
+        </button>
+      </div>
+      {estado.ok && <p className="mt-2 text-sm text-green-700">Guardado.</p>}
+      {estado.error && <p className="error-campo">{estado.error}</p>}
+    </form>
+  )
+}
+
+function FormEsencia({ config, setConfig, userId }) {
+  const [texto, setTexto] = useState('')
+  const [estado, setEstado] = useState({ guardando: false, error: '', ok: false })
+
+  useEffect(() => {
+    if (config) setTexto(formatearNumero(config.esencia_cm3_por_kg))
+  }, [config])
+
+  async function guardar(e) {
+    e.preventDefault()
+    const n = parsearNumero(texto)
+    if (n === null || n < 0) {
+      setEstado({ guardando: false, error: 'Ingresá un número válido (0 o más).', ok: false })
+      return
+    }
+    setEstado({ guardando: true, error: '', ok: false })
+    try {
+      setConfig(await guardarConfiguracion(userId, { esencia_cm3_por_kg: n }))
+      setEstado({ guardando: false, error: '', ok: true })
+    } catch (err) {
+      setEstado({ guardando: false, error: err.message || 'No se pudo guardar.', ok: false })
+    }
+  }
+
+  return (
+    <form onSubmit={guardar} className="mt-4 rounded-xl border border-beige-200 bg-white p-4">
+      <label htmlFor="esencia-por-kg" className="etiqueta">Esencia por kg de cera</label>
+      <p className="mb-2 text-sm text-cafe-500">
+        Al agregar una esencia en Calcular, la cantidad se calcula sola con esta proporción. Con 0 se carga a mano.
+      </p>
+      <div className="flex items-center gap-2">
+        <div className="relative w-32">
+          <input
+            id="esencia-por-kg"
+            inputMode="decimal"
+            className="campo pr-12 text-right"
+            value={texto}
+            disabled={!config}
+            onChange={(e) => {
+              setTexto(e.target.value)
+              setEstado((s) => ({ ...s, ok: false, error: '' }))
+            }}
+          />
+          <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-cafe-500">cm³</span>
+        </div>
         <button type="submit" className="btn-primario" disabled={!config || estado.guardando}>
           {estado.guardando ? 'Guardando…' : 'Guardar'}
         </button>

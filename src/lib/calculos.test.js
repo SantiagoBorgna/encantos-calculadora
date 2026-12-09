@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { calcularLote, calcularPrecio, costoMateriales, parsearCantidad, parsearCantidadesRapidas, resumenCera, subtotalLinea } from './calculos.js'
+import { cantidadEsenciaAutomatica, calcularLote, calcularPrecio, costoMateriales, parsearCantidad, parsearCantidadesRapidas, resumenCera, subtotalLinea } from './calculos.js'
 
 // Vela "Frasco 200 g vainilla" del spec (sección 5).
 const velaEjemplo = [
@@ -136,5 +136,20 @@ describe('cantidades', () => {
     expect(parsearCantidadesRapidas('1,2,3,4,5,6,7').error).toBeTruthy()
     expect(parsearCantidadesRapidas('').error).toBeTruthy()
     expect(parsearCantidadesRapidas('1, dos').error).toBeTruthy()
+  })
+})
+
+describe('esencia automática (15 cm³ por kg de cera)', () => {
+  it.each([
+    [1000, 1, 15],
+    [200, 1, 3],
+    [180, 1, 2.7],
+    [200, 2, 1.5],
+    [0, 1, 0],
+  ])('%i g de cera, %i esencia(s) → %d cm³ c/u', (g, n, esperado) => {
+    expect(cantidadEsenciaAutomatica(g, 15, n)).toBe(esperado)
+  })
+  it('con proporción 0 no calcula', () => {
+    expect(cantidadEsenciaAutomatica(1000, 0)).toBe(0)
   })
 })

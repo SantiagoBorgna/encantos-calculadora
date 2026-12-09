@@ -56,7 +56,8 @@ export default function EditorPlantilla() {
     }
   }, [id, nueva])
 
-  const lineas = useMemo(() => enriquecerLineas(lineasRaw, insumos), [lineasRaw, insumos])
+  const cm3PorKg = config?.esencia_cm3_por_kg ?? CONFIGURACION_DEFAULT.esencia_cm3_por_kg
+  const lineas = useMemo(() => enriquecerLineas(lineasRaw, insumos, cm3PorKg), [lineasRaw, insumos, cm3PorKg])
   const { total } = totalesDeLineas(lineas)
   const porcentajeEfectivo = usarDefault ? porcentajeDefault : parsearNumero(porcentaje)
   const precio = calcularPrecio({ costoMateriales: total, porcentaje: porcentajeEfectivo })
@@ -125,6 +126,7 @@ export default function EditorPlantilla() {
       </div>
 
       <EditorMateriales
+        cm3PorKg={cm3PorKg}
         insumos={insumos}
         lineas={lineas}
         cargando={cargando}

@@ -3,6 +3,7 @@ import {
   CATEGORIAS,
   UNIDADES,
   UNIDADES_POR_CATEGORIA,
+  unidadesParaFormulario,
   costoUnitario,
   desdeUnidadBase,
   esPapeleria,
@@ -82,7 +83,7 @@ export default function InsumoForm({ insumo, categoriaSugerida, onGuardar, onCer
     }
   }
 
-  const unidades = UNIDADES_POR_CATEGORIA[form.categoria]
+  const unidades = unidadesParaFormulario(form.categoria, insumo?.categoria === form.categoria ? insumo.presentacion_unidad : null)
 
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-cafe-900/40 md:items-center" onMouseDown={(e) => e.target === e.currentTarget && onCerrar()}>
@@ -130,7 +131,7 @@ export default function InsumoForm({ insumo, categoriaSugerida, onGuardar, onCer
           </select>
         </div>
         {errores.presentacion_cantidad && <p className="error-campo">{errores.presentacion_cantidad}</p>}
-        {form.categoria === 'esencia' && <p className="mt-1 text-xs text-cafe-500">Se toma 1 ml = 1 g. En la vela se usa la misma unidad que elijas acá.</p>}
+        {form.categoria === 'esencia' && <p className="mt-1 text-xs text-cafe-500">En la vela se calcula sola según la cera (cm³ por kg de cera, en Ajustes).</p>}
 
         {esPapeleria(form.categoria) && (
           <>

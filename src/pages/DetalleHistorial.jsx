@@ -10,6 +10,7 @@ import { CONFIGURACION_DEFAULT, useConfiguracion } from '../lib/configuracionApi
 import DialogoRegistro from '../components/DialogoRegistro.jsx'
 import Confirmar from '../components/Confirmar.jsx'
 import DialogoPlantilla from '../components/DialogoPlantilla.jsx'
+import DialogoPresupuesto from '../components/DialogoPresupuesto.jsx'
 import { itemsDesdeLineas, validarPlantilla } from '../lib/plantillas.js'
 import { crearPlantilla } from '../lib/plantillasApi.js'
 import { EtiquetaTipo } from './Historial.jsx'
@@ -140,6 +141,7 @@ export default function DetalleHistorial() {
         {!esVenta && (
           <button type="button" className="btn-secundario" onClick={() => setDialogo('venta')}>Convertir en venta</button>
         )}
+        <button type="button" className="btn-secundario" onClick={() => setDialogo('presupuesto')}>Generar presupuesto</button>
         <button type="button" className="btn-secundario" onClick={() => setDialogo('plantilla')}>Guardar como plantilla</button>
         <button type="button" className="btn-secundario" onClick={() => setDialogo('editar')}>Editar</button>
         <button type="button" className="btn-peligro" onClick={pedirBorrado}>Borrar</button>
@@ -217,6 +219,14 @@ export default function DetalleHistorial() {
             )
           }}
           onGuardar={convertirEnVenta}
+          onCerrar={() => setDialogo(null)}
+        />
+      )}
+
+      {dialogo === 'presupuesto' && (
+        <DialogoPresupuesto
+          inicial={{ producto: r.nombre, cliente: r.cliente ?? '', cantidad: r.cantidad }}
+          precioUnitario={Number(r.precio_unitario)}
           onCerrar={() => setDialogo(null)}
         />
       )}

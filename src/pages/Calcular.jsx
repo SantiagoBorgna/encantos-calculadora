@@ -7,6 +7,7 @@ import { armarRegistro } from '../lib/historial.js'
 import { guardarRegistro } from '../lib/historialApi.js'
 import DialogoRegistro from '../components/DialogoRegistro.jsx'
 import DialogoPlantilla from '../components/DialogoPlantilla.jsx'
+import DialogoPresupuesto from '../components/DialogoPresupuesto.jsx'
 import SelectorPlantilla from '../components/SelectorPlantilla.jsx'
 import { estadoDesdePlantilla, itemsDesdeLineas, validarPlantilla } from '../lib/plantillas.js'
 import { actualizarPlantilla, crearPlantilla } from '../lib/plantillasApi.js'
@@ -25,7 +26,7 @@ export default function Calcular() {
   const [error, setError] = useState('')
   const [calculo, setCalculo] = useCalculoEnCurso()
   const [confirmarLimpiar, setConfirmarLimpiar] = useState(false)
-  const [dialogo, setDialogo] = useState(null) // 'calculo' | 'venta' | 'plantilla'
+  const [dialogo, setDialogo] = useState(null) // 'calculo' | 'venta' | 'plantilla' | 'presupuesto'
   const [selectorPlantilla, setSelectorPlantilla] = useState(false)
   const [confirmacion, setConfirmacion] = useState(null)
   const [aviso, setAviso] = useState(null)
@@ -54,7 +55,8 @@ export default function Calcular() {
     cargar()
   }, [cargar])
 
-  const lineas = useMemo(() => enriquecerLineas(calculo.lineas, insumos), [calculo.lineas, insumos])
+  const cm3PorKg = config?.esencia_cm3_por_kg ?? CONFIGURACION_DEFAULT.esencia_cm3_por_kg
+  const lineas = useMemo(() => enriquecerLineas(calculo.lineas, insumos, cm3PorKg), [calculo.lineas, insumos, cm3PorKg])
   const { total } = totalesDeLineas(lineas)
   const modo = calculo.modo ?? 'porcentaje'
   const precio = calcularPrecio({
@@ -170,6 +172,7 @@ export default function Calcular() {
       )}
 
       <EditorMateriales
+        cm3PorKg={cm3PorKg}
         insumos={insumos}
         lineas={lineas}
         cargando={cargando}
@@ -207,6 +210,9 @@ export default function Calcular() {
         <button type="button" className="btn-secundario" disabled={total <= 0} onClick={() => setDialogo('plantilla')}>
           Guardar como plantilla
         </button>
+        <button type="button" className="btn-secundario" disabled={!puedeGuardar || !(precio.precioUnitario > 0)} onClick={() => setDialogo('presupuesto')}>
+          Generar presupuesto
+        </button>
       </div>
 
       {aviso && (
@@ -234,6 +240,14 @@ export default function Calcular() {
           porcentajeDefault={pctDefaultNumero}
           plantillaOrigen={calculo.plantillaId && calculo.plantillaNombre ? { id: calculo.plantillaId, nombre: calculo.plantillaNombre } : null}
           onGuardar={guardarPlantilla}
+          onCerrar={() => setDialogo(null)}
+        />
+      )}
+
+      {dialogo === 'presupuesto' && (
+        <DialogoPresupuesto
+          inicial={{ producto: calculo.origen?.nombre ?? calculo.plantillaNombre ?? '', cantidad: cantidadElegida }}
+          precioUnitario={precio.precioUnitario}
           onCerrar={() => setDialogo(null)}
         />
       )}

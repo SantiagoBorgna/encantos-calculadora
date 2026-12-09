@@ -7,13 +7,15 @@ import {
   parsearNumero,
   textoPresentacion,
   unidadDeUso,
+  unidadesParaFormulario,
+  cantidadInicial,
 } from './insumos.js'
 
 // Los 9 insumos del ejemplo del spec (sección 5), tal como se cargarían en el formulario.
 const ejemplo = [
   { form: { categoria: 'cera', nombre: 'Cera de soja común', presentacion_cantidad: '1', presentacion_unidad: 'kg', precio_presentacion: '12.000' }, costo: 12, unidad: 'g' },
   { form: { categoria: 'cera', nombre: 'Cera APF', presentacion_cantidad: '1', presentacion_unidad: 'kg', precio_presentacion: '18000' }, costo: 18, unidad: 'g' },
-  { form: { categoria: 'esencia', nombre: 'Esencia vainilla', presentacion_cantidad: '100', presentacion_unidad: 'ml', precio_presentacion: '9000' }, costo: 90, unidad: 'ml' },
+  { form: { categoria: 'esencia', nombre: 'Esencia vainilla', presentacion_cantidad: '100', presentacion_unidad: 'ml', precio_presentacion: '9000' }, costo: 90, unidad: 'cm³' },
   { form: { categoria: 'avio', nombre: 'Pabilo', presentacion_cantidad: '1', presentacion_unidad: 'unidad', precio_presentacion: '150' }, costo: 150, unidad: 'u' },
   { form: { categoria: 'avio', nombre: 'Ojalillo', presentacion_cantidad: '1', presentacion_unidad: 'unidad', precio_presentacion: '50' }, costo: 50, unidad: 'u' },
   { form: { categoria: 'avio', nombre: 'Sticker de seguridad', presentacion_cantidad: '1', presentacion_unidad: 'unidad', precio_presentacion: '40' }, costo: 40, unidad: 'u' },
@@ -94,5 +96,36 @@ describe('textoPresentacion', () => {
   it('muestra la presentación como se cargó', () => {
     expect(textoPresentacion({ categoria: 'cera', presentacion_cantidad: 1000, presentacion_unidad: 'kg' })).toBe('1 kg')
     expect(textoPresentacion({ categoria: 'papeleria', presentacion_cantidad: 1, presentacion_unidad: 'hoja', rendimiento: 12 })).toBe('1 hoja (12 etiquetas c/u)')
+  })
+})
+
+describe('cm³ y metros', () => {
+  it('esencia en cm³ (ml) muestra cm³', () => {
+    const { fila } = filaDesdeFormulario({ categoria: 'esencia', nombre: 'Tarrito', presentacion_cantidad: '15', presentacion_unidad: 'ml', precio_presentacion: '3000' })
+    expect(fila.unidad_base).toBe('ml')
+    expect(costoUnitario(fila)).toBe(200)
+    expect(unidadDeUso(fila)).toBe('cm³')
+    expect(textoPresentacion(fila)).toBe('15 cm³')
+  })
+  it('rollo de 10 metros se usa en cm', () => {
+    const { fila, errores } = filaDesdeFormulario({ categoria: 'avio', nombre: 'Cinta', presentacion_cantidad: '10', presentacion_unidad: 'metro', precio_presentacion: '2000' })
+    expect(errores).toEqual({})
+    expect(fila.unidad_base).toBe('cm')
+    expect(fila.presentacion_cantidad).toBe(1000)
+    expect(costoUnitario(fila)).toBe(2)
+    expect(unidadDeUso(fila)).toBe('cm')
+    expect(textoPresentacion(fila)).toBe('10 metros')
+  })
+  it('Otros y Packaging aceptan peso y volumen; contenedores solo unidades', () => {
+    expect(filaDesdeFormulario({ categoria: 'packaging', nombre: 'X', presentacion_cantidad: '1', presentacion_unidad: 'kg', precio_presentacion: '1' }).errores).toEqual({})
+    expect(filaDesdeFormulario({ categoria: 'contenedor', nombre: 'X', presentacion_cantidad: '1', presentacion_unidad: 'metro', precio_presentacion: '1' }).errores.presentacion_unidad).toBeDefined()
+  })
+  it('esencias viejas en g se siguen aceptando y se ofrecen al editar', () => {
+    expect(unidadesParaFormulario('esencia', null)).toEqual(['ml', 'l'])
+    expect(unidadesParaFormulario('esencia', 'g')).toEqual(['ml', 'l', 'g'])
+  })
+  it('cantidad inicial: 1 solo si se cuenta por unidad', () => {
+    expect(cantidadInicial({ unidad_base: 'unidad' })).toBe('1')
+    expect(cantidadInicial({ unidad_base: 'cm' })).toBe('')
   })
 })
