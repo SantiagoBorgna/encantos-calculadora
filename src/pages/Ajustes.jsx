@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase.js'
 import { useAuth } from '../lib/auth.jsx'
 import { guardarConfiguracion, olvidarConfiguracion, useConfiguracion } from '../lib/configuracionApi.js'
 import { parsearNumero } from '../lib/insumos.js'
+import { borrarCalculoEnCurso } from '../lib/useCalculoEnCurso.js'
 import { formatearNumero } from '../lib/formato.js'
 import { MAX_CANTIDADES_RAPIDAS, parsearCantidadesRapidas } from '../lib/calculos.js'
 
@@ -36,6 +37,7 @@ export default function Ajustes() {
   async function cerrarSesion() {
     setSaliendo(true)
     olvidarConfiguracion()
+    borrarCalculoEnCurso()
     await supabase.auth.signOut()
   }
 

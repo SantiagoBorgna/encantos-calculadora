@@ -27,3 +27,7 @@ export function useCalculoEnCurso() {
 export function guardarCalculoEnCurso(calculo) {
   localStorage.setItem(CLAVE, JSON.stringify(calculo))
 }
+
+export function borrarCalculoEnCurso() {
+  localStorage.removeItem(CLAVE)
+}
